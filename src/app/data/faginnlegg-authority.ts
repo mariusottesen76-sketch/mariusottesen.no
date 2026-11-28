@@ -1,6 +1,7 @@
 import { faginnleggDetailPath } from "../lib/faginnlegg-types";
 import type { RelevantVidereLink } from "../lib/faginnlegg-relevant-videre";
 import { SMB_SALGSFLYT_PILOT_PATH } from "../lib/smb-salgsflyt-brand";
+import { buildAiValueLabRelevantVidere } from "./ai-value-lab-faginnlegg-serie";
 import { BOK_ROUTE } from "./bok-prosjekt-innhold";
 
 /** Intern cluster-inndeling for Core Authority Set v1.0 — vises aldri i UI. */
@@ -30,6 +31,51 @@ function articleLink(slug: string, label: { no: string; en: string }): RelevantV
 
 /** Sentralt authority-kart — Core Authority Set v1.0 + støtteartikler (data only i fase 4B.1). */
 export const FAGINNLEGG_AUTHORITY: Record<string, FaginnleggAuthorityEntry> = {
+  "ai-value-lab-share-tell-learn-2026-11": {
+    slug: "ai-value-lab-share-tell-learn-2026-11",
+    cluster: "ai-implementering",
+    role: "core-support",
+    ownedIntents: [
+      "AI Value Lab Oslo",
+      "erfaringsdeling",
+      "praktisk AI",
+      "arbeidsprosess",
+      "kommersiell verdi",
+      "MCP",
+    ],
+    coreSupportSlugs: [
+      "ai-value-lab-01",
+      "ai-value-lab-munch-kickoff-01",
+      "ai-needs-first-tannklinikk-case-01",
+      "ai-value-lab-smb-praksis-2026-06",
+    ],
+    secondarySupportSlugs: ["nar-alle-kan-bygge-fuse-2026-11", "bi-genai-avslutning-master-2026-06"],
+    relevantVidere: buildAiValueLabRelevantVidere("ai-value-lab-share-tell-learn-2026-11"),
+  },
+  "ai-value-lab-munch-kickoff-01": {
+    slug: "ai-value-lab-munch-kickoff-01",
+    cluster: "ai-implementering",
+    role: "core-support",
+    ownedIntents: ["AI Value Lab Oslo", "ansvarlig AI", "kommunikasjon", "trygghet", "Munch kickoff"],
+    coreSupportSlugs: ["ai-value-lab-01", "ai-value-lab-share-tell-learn-2026-11"],
+    secondarySupportSlugs: ["ai-needs-first-tannklinikk-case-01", "bi-genai-avslutning-master-2026-06"],
+    relevantVidere: buildAiValueLabRelevantVidere("ai-value-lab-munch-kickoff-01"),
+  },
+  "ai-value-lab-smb-praksis-2026-06": {
+    slug: "ai-value-lab-smb-praksis-2026-06",
+    cluster: "ai-implementering",
+    role: "core-support",
+    ownedIntents: ["AI Value Lab Oslo", "SMB", "praktisk verdi", "arbeidsprosesser", "brukscase"],
+    coreSupportSlugs: ["ai-value-lab-01", "ai-value-lab-share-tell-learn-2026-11"],
+    secondarySupportSlugs: ["fra-pilot-til-skalering-01", "hvor-mye-salg-virksomheten-glipp-av-2026-10"],
+    relevantVidere: buildAiValueLabRelevantVidere("ai-value-lab-smb-praksis-2026-06", [
+      { href: "/salgsflyt-sjekken", label: { no: "Se prosjektet: SMB Salgsflyt-sjekken", en: "See project: SMB Sales Flow Check" } },
+      articleLink("fra-pilot-til-skalering-01", {
+        no: "Les også: Fra pilot til skalering",
+        en: "Read also: From pilot to scale",
+      }),
+    ]),
+  },
   "hva-sier-ai-om-bedriften-din-2026-11": {
     slug: "hva-sier-ai-om-bedriften-din-2026-11",
     cluster: "ai-implementering",
@@ -439,28 +485,26 @@ export const FAGINNLEGG_AUTHORITY: Record<string, FaginnleggAuthorityEntry> = {
       "AI forretningsproblem",
       "AI prioritering",
       "feil rekkefølge AI-prosjekt",
+      "AI Value Lab Oslo",
     ],
     coreSupportSlugs: [
+      "ai-value-lab-munch-kickoff-01",
+      "ai-value-lab-01",
       "ai-prosjekt-forretningsproblem-tegneserie-2026-05",
       "ai-ready-virksomhet-01",
       "econa-ai-kundereise-arbeidsflyt-01",
     ],
     secondarySupportSlugs: ["fra-pilot-til-skalering-01", "praktisk-oppskrift-skalering-01"],
-    relevantVidere: [
+    relevantVidere: buildAiValueLabRelevantVidere("ai-needs-first-tannklinikk-case-01", [
       articleLink("praktisk-oppskrift-skalering-01", {
         no: "Les også: Fra pilot til skalering – en praktisk oppskrift for ledere",
         en: "Read also: From pilot to scale – a practical recipe for leaders",
       }),
       {
-        href: "/ai-readiness-scan",
-        label: { no: "Se prosjektet: AI Readiness Scan", en: "See project: AI Readiness Scan" },
-      },
-      {
         href: "/skoyenasen-tannklinikk",
         label: { no: "Se caset: Skøyenåsen Tannklinikk", en: "See case: Skøyenåsen Dental Clinic" },
       },
-      { href: "/ai-value-lab-oslo", label: { no: "Se AI Value Lab Oslo", en: "See AI Value Lab Oslo" } },
-    ],
+    ]),
   },
   "praktisk-oppskrift-skalering-01": {
     slug: "praktisk-oppskrift-skalering-01",
@@ -948,12 +992,14 @@ export const FAGINNLEGG_AUTHORITY: Record<string, FaginnleggAuthorityEntry> = {
     slug: "ai-value-lab-01",
     cluster: "ai-implementering",
     role: "core-support",
-    ownedIntents: ["AI Value Lab Oslo", "praktisk AI", "SMB", "læringsinitiativ"],
-    coreSupportSlugs: [],
-    relevantVidere: [
-      { href: "/ai-value-lab-oslo", label: { no: "Se prosjektet: AI Value Lab Oslo", en: "See project: AI Value Lab Oslo" } },
-      { href: "/ai-transformation-value-realization", label: { no: "Se prosjektet: AI Transformation & Value Realization", en: "See project: AI Transformation & Value Realization" } },
+    ownedIntents: ["AI Value Lab Oslo", "praktisk AI", "SMB", "læringsinitiativ", "Show and Tell"],
+    coreSupportSlugs: [
+      "ai-value-lab-munch-kickoff-01",
+      "ai-value-lab-share-tell-learn-2026-11",
+      "ai-value-lab-smb-praksis-2026-06",
     ],
+    secondarySupportSlugs: ["fra-pilot-til-skalering-01", "bi-genai-avslutning-master-2026-06"],
+    relevantVidere: buildAiValueLabRelevantVidere("ai-value-lab-01"),
   },
   "ai-arkitektur-beslutningsstotte-01": {
     slug: "ai-arkitektur-beslutningsstotte-01",
@@ -985,7 +1031,8 @@ export const FAGINNLEGG_AUTHORITY: Record<string, FaginnleggAuthorityEntry> = {
     cluster: "ai-implementering",
     role: "core-support",
     ownedIntents: ["BI master", "strategisk AI-implementering", "Skøyenåsen tannklinikk"],
-    coreSupportSlugs: [],
+    coreSupportSlugs: ["ai-value-lab-munch-kickoff-01"],
+    secondarySupportSlugs: ["ai-value-lab-01"],
     relevantVidere: [
       { href: "/strategisk-ai-implementering", label: { no: "Se prosjektet: Strategisk AI-implementering", en: "See project: Strategic AI implementation" } },
       { href: "/skoyenasen-tannklinikk", label: { no: "Se prosjektet: Skøyenåsen tannklinikk", en: "See project: Skøyenåsen dental clinic" } },
@@ -993,6 +1040,7 @@ export const FAGINNLEGG_AUTHORITY: Record<string, FaginnleggAuthorityEntry> = {
         no: "Les også: De fleste starter feil med AI",
         en: "Read also: Most people start wrong with AI",
       }),
+      { href: "/ai-value-lab-oslo", label: { no: "Se prosjektet: AI Value Lab Oslo", en: "See project: AI Value Lab Oslo" } },
     ],
   },
   "skalar-innovasjon-ideer-verdi-2026-10": {

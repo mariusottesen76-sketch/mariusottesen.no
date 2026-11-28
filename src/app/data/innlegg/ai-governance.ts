@@ -786,6 +786,8 @@ Ikke for å selge en ferdig løsning, men for å forstå hvor AI-arbeidet stoppe
 💡 <a href="https://www.linkedin.com/company/aivaluelaboslo/" target="_blank" rel="noopener noreferrer" class="text-indigo-300 underline underline-offset-2 decoration-indigo-500/70 hover:text-indigo-200 transition-colors">AI Value Lab Oslo</a> er fortsatt et lærings- og utviklingsinitiativ. Men retningen blir tydeligere:
 Fra AI-interesse til praktisk verdiskaping.
 
+Underveis deler vi erfaring i praksis — for eksempel i <a href="/faginnlegg/ai-value-lab-share-tell-learn-2026-11" class="text-indigo-300 underline underline-offset-2 decoration-indigo-500/70 hover:text-indigo-200 transition-colors">Share, Tell & Learn på Deichman</a>. Se også <a href="/ai-value-lab-oslo" class="text-indigo-300 underline underline-offset-2 decoration-indigo-500/70 hover:text-indigo-200 transition-colors">prosjektsiden</a>.
+
 👉 Har du erfaring fra en SMB der AI er på agendaen, men der det fortsatt er uklart hvor man bør starte? <a href="https://www.linkedin.com/company/aivaluelaboslo/" target="_blank" rel="noopener noreferrer" class="text-indigo-300 underline underline-offset-2 decoration-indigo-500/70 hover:text-indigo-200 transition-colors">Ta kontakt med oss på LinkedIn</a>.
 
 #AIValueLabOslo #GenAI #SMB #forretningsutvikling #ledelse`,
@@ -1149,7 +1151,7 @@ Det er der mye av konkurransekraften kommer til å ligge fremover.`
       visningsDato: "14.04.2026",
       kategori: "AI / KI",
       link: "https://www.linkedin.com/in/mariusottesen/recent-activity/all/",
-      innhold: `I påsken og i forrige uke har jeg jobbet videre med et konkret case gjennom min gruppe AI Value Lab Oslo, der vi bruker en reell tannklinikk som læringsarena for å teste hvordan AI kan brukes i praksis.
+      innhold: `I påsken og i forrige uke har jeg jobbet videre med et konkret case gjennom min gruppe <a href="/ai-value-lab-oslo" class="text-indigo-300 underline underline-offset-2 decoration-indigo-500/70 hover:text-indigo-200 transition-colors">AI Value Lab Oslo</a>, der vi bruker en reell tannklinikk som læringsarena for å teste hvordan AI kan brukes i praksis.
 
 Vi startet ikke med teknologi. Vi startet med virksomheten.
 
@@ -1209,7 +1211,7 @@ PS. Påsken ble ellers brukt på Røros og Svalbard med opplevelser som minner m
       visningsDato: "07.04.2026",
       kategori: "AI / KI",
       link: "https://www.linkedin.com/in/mariusottesen/recent-activity/all/",
-      innhold: `I påsken hadde vi kick off lunsj, og vi i AI Value Lab Oslo møttes på 𝘔𝘜𝘕𝘊𝘏.
+      innhold: `I påsken hadde vi kick off lunsj, og vi i <a href="/ai-value-lab-oslo" class="text-indigo-300 underline underline-offset-2 decoration-indigo-500/70 hover:text-indigo-200 transition-colors">AI Value Lab Oslo</a> møttes på 𝘔𝘜𝘕𝘊𝘏.
 
 Det føltes egentlig som et ganske passende sted å starte.
 
@@ -1227,7 +1229,9 @@ Fra Munchs tid til vår egen har verktøyene endret seg mye. Behovet for å fors
 
 Kanskje er noe av den mest interessante AI utforskningen nettopp dette: ikke å gjøre det menneskelige mindre viktig, men å forstå bedre hva som gjør en opplevelse tryggere og mer sammenhengende.
 
-Det blir spennende å utforske dette sammen videre, Tatiana Hanecakova og Ole Mjelde!`
+Det blir spennende å utforske dette sammen videre, Tatiana Hanecakova og Ole Mjelde!
+
+Siden kick off har labben fortsatt med praktisk deling — senest i <a href="/faginnlegg/ai-value-lab-share-tell-learn-2026-11" class="text-indigo-300 underline underline-offset-2 decoration-indigo-500/70 hover:text-indigo-200 transition-colors">AI Value Lab: Share, Tell & Learn</a>.`
     },
     {
       id: "april-ai-kompetanse-praksis-01",
@@ -1412,11 +1416,11 @@ For min del har dette blitt en arena hvor jeg både lærer raskere og får teste
 Vi er tre personer med én felles ambisjon:
 Å skape reell forretningsverdi med AI.
 
-Vi har etablert et uformelt samarbeid vi kaller "𝗔𝗜 𝗩𝗮𝗹𝘂𝗲 𝗟𝗮𝗯".
+Vi har etablert et uformelt samarbeid vi kaller "𝗔𝗜 𝗩𝗮𝗹𝘂𝗲 𝗟𝗮𝗯". <a href="/faginnlegg/ai-value-lab-munch-kickoff-01" class="text-indigo-300 underline underline-offset-2 decoration-indigo-500/70 hover:text-indigo-200 transition-colors">Kick off var på Munch</a>.
 
 Ikke bare for å teste verktøy, men for faktisk å bygge, dele og utfordre hverandre systematisk.
 
-Vi møtes jevnlig til det vi kaller “𝗦𝗵𝗼𝘄 & 𝗧𝗲𝗹𝗹”.
+Vi møtes jevnlig til det vi kaller “𝗦𝗵𝗼𝘄 & 𝗧𝗲𝗹𝗹” — senest dokumentert i <a href="/faginnlegg/ai-value-lab-share-tell-learn-2026-11" class="text-indigo-300 underline underline-offset-2 decoration-indigo-500/70 hover:text-indigo-200 transition-colors">AI Value Lab: Share, Tell & Learn</a>.
 
 Her deler vi konkret hva vi har jobbet med siden sist:
 • AI-agenter, applikasjoner og nettsider vi har utviklet
@@ -1428,7 +1432,7 @@ Men det som gjør dette spesielt, er dybden i diskusjonene. Vi bruker også tid 
 • Hvordan bruke data som gir konkurransefortrinn
 • Governance – hvordan sikre kontroll, kvalitet og ansvarlighet
 • Rammeverk som ADDDD (Align, Discover, Define, Develop, Deliver) – og hvordan det brukes i praksis
-• Hvordan gå fra pilot til skalerbar verdi
+• <a href="/faginnlegg/fra-pilot-til-skalering-01" class="text-indigo-300 underline underline-offset-2 decoration-indigo-500/70 hover:text-indigo-200 transition-colors">Hvordan gå fra pilot til skalerbar verdi</a>
 
 Samtidig jobber vi ikke bare med eksperimenter. Vi tar for oss reelle problemstillinger og use-cases.
 
@@ -3028,6 +3032,8 @@ Not to sell a finished solution, but to understand where AI work stalls, which p
 💡 <a href="https://www.linkedin.com/company/aivaluelaboslo/" target="_blank" rel="noopener noreferrer" class="text-indigo-300 underline underline-offset-2 decoration-indigo-500/70 hover:text-indigo-200 transition-colors">AI Value Lab Oslo</a> remains a learning and development initiative. But the direction is becoming clearer:
 From AI interest to practical value creation.
 
+Along the way we share experience in practice — for example in <a href="/faginnlegg/ai-value-lab-share-tell-learn-2026-11" class="text-indigo-300 underline underline-offset-2 decoration-indigo-500/70 hover:text-indigo-200 transition-colors">Share, Tell & Learn at Deichman</a>. See also the <a href="/ai-value-lab-oslo" class="text-indigo-300 underline underline-offset-2 decoration-indigo-500/70 hover:text-indigo-200 transition-colors">project page</a>.
+
 👉 Do you have experience from an SMB where AI is on the agenda, but it is still unclear where to start? <a href="https://www.linkedin.com/company/aivaluelaboslo/" target="_blank" rel="noopener noreferrer" class="text-indigo-300 underline underline-offset-2 decoration-indigo-500/70 hover:text-indigo-200 transition-colors">Get in touch with us on LinkedIn</a>.
 
 #AIValueLabOslo #GenAI #SMB #BusinessDevelopment #Leadership`,
@@ -3318,7 +3324,7 @@ That is where much of the competitive strength will lie going forward.`,
   "ai-needs-first-tannklinikk-case-01": {
     tittel: "Most people start wrong with AI - lessons from a real case",
     teaser: "From AI Value Lab Oslo and a real dental clinic case: start with the business and needs — not with \"which AI solution?\" Website, chatbot and booking in the correct order.",
-    innhold: `At Easter and last week, I continued to work on a concrete case through my group AI Value Lab Oslo, where we use a real dental clinic as a learning arena to test how AI can be used in practice.
+    innhold: `At Easter and last week, I continued to work on a concrete case through my group <a href="/ai-value-lab-oslo" class="text-indigo-300 underline underline-offset-2 decoration-indigo-500/70 hover:text-indigo-200 transition-colors">AI Value Lab Oslo</a>, where we use a real dental clinic as a learning arena to test how AI can be used in practice.
 
 We didn't start with technology. We started the business.
 
@@ -3371,7 +3377,7 @@ PS. Easter was otherwise spent in Røros and Svalbard with experiences that remi
   "ai-value-lab-munch-kickoff-01": {
     tittel: "Kick off at Munch with AI Value Lab Oslo",
     teaser: "Easter lunch at Munch: explore responsible AI where communication, expectations and security matter a lot - from strong emotions to visits to the dentist.",
-    innhold: `At Easter we had a kick off lunch, and we in AI Value Lab Oslo met at 𝘔𝘜𝘕𝘊𝘏.
+    innhold: `At Easter we had a kick off lunch, and we in <a href="/ai-value-lab-oslo" class="text-indigo-300 underline underline-offset-2 decoration-indigo-500/70 hover:text-indigo-200 transition-colors">AI Value Lab Oslo</a> met at 𝘔𝘜𝘕𝘊𝘏.
 
 It really felt like a pretty appropriate place to start.
 
@@ -3389,7 +3395,9 @@ From Munch's time to our own, the tools have changed a lot. The need to understa
 
 Perhaps some of the most interesting AI exploration is precisely this: not to make the human less important, but to better understand what makes an experience safer and more coherent.
 
-It will be exciting to explore this together further, Tatiana Hanecakova and Ole Mjelde!`,
+It will be exciting to explore this together further, Tatiana Hanecakova and Ole Mjelde!
+
+Since kick off, the lab has continued with hands-on sharing — most recently in <a href="/faginnlegg/ai-value-lab-share-tell-learn-2026-11" class="text-indigo-300 underline underline-offset-2 decoration-indigo-500/70 hover:text-indigo-200 transition-colors">AI Value Lab: Share, Tell & Learn</a>.`,
   },
   "april-ai-kompetanse-praksis-01": {
     tittel: "We have now found a simple way to build AI competence in the organisation",
@@ -3542,7 +3550,7 @@ We have established an informal collaboration we call "𝗔𝗜 𝗩𝗮𝗮𝗺
 
 Not just to test tools, but to actually build, share and challenge each other systematically.
 
-We meet regularly for what we call "Shock & Shout".
+We meet regularly for what we call "Show & Tell" — most recently documented in <a href="/faginnlegg/ai-value-lab-share-tell-learn-2026-11" class="text-indigo-300 underline underline-offset-2 decoration-indigo-500/70 hover:text-indigo-200 transition-colors">AI Value Lab: Share, Tell & Learn</a>.
 
 Here we share concretely what we have been working on since the last time:
 • AI agents, applications and websites we have developed
@@ -3554,7 +3562,7 @@ But what makes this special is the depth of the discussions. We also spend time 
 • How to use data that provides competitive advantage
 • Governance – how to ensure control, quality and accountability
 • Frameworks such as ADDDD (Align, Discover, Define, Develop, Deliver) - and how it is used in practice
-• How to go from pilot to scalable value
+• <a href="/faginnlegg/fra-pilot-til-skalering-01" class="text-indigo-300 underline underline-offset-2 decoration-indigo-500/70 hover:text-indigo-200 transition-colors">How to go from pilot to scalable value</a>
 
 At the same time, we do not only work with experiments. We deal with real problems and use cases.
 

@@ -312,6 +312,22 @@ export const RELEVANT_VIDERE_BY_PROJECT_SLUG: Record<string, Link[]> = {
     bookLink(BOK_RELEVANT_STANDARD),
   ],
   "ai-value-lab-oslo": [
+    art("ai-value-lab-share-tell-learn-2026-11", {
+      no: "AI Value Lab: Share, Tell & Learn →",
+      en: "AI Value Lab: Share, Tell & Learn →",
+    }),
+    art("ai-value-lab-smb-praksis-2026-06", {
+      no: "AI skaper ikke verdi før hverdagen endres →",
+      en: "AI does not create value until everyday work changes →",
+    }, detailOnly),
+    art("ai-needs-first-tannklinikk-case-01", {
+      no: "De fleste starter feil med AI – erfaringer fra et reelt case →",
+      en: "Most people start wrong with AI – lessons from a real case →",
+    }, detailOnly),
+    art("ai-value-lab-munch-kickoff-01", {
+      no: "Kick off på Munch med AI Value Lab Oslo →",
+      en: "Kick off at Munch with AI Value Lab Oslo →",
+    }, detailOnly),
     art("ai-value-lab-01", {
       no: "Vi har startet noe jeg mener flere ledere burde gjøre →",
       en: "We have started something I think more leaders should do →",
@@ -319,7 +335,7 @@ export const RELEVANT_VIDERE_BY_PROJECT_SLUG: Record<string, Link[]> = {
     proj("/ai-transformation-value-realization", {
       no: "AI Transformation & Value Realization →",
       en: "AI Transformation & Value Realization →",
-    }),
+    }, detailOnly),
     art("skalar-innovasjon-ideer-verdi-2026-10", {
       no: "Hvorfor blir gode ideer aldri til varig verdi? →",
       en: "Why good ideas never become lasting value →",

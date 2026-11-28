@@ -192,6 +192,8 @@ export const AI_SUBTEMA: FaginnleggSubtema[] = [
     id: "ai-praksis",
     label: { no: "Praksis, lab og prosjekter", en: "Practice, lab and projects" },
     innleggIds: [
+      "ai-value-lab-share-tell-learn-2026-11",
+      "ai-needs-first-tannklinikk-case-01",
       "event-planner-fest-planlegging-2026-08",
       "ai-transformation-value-realization-strand-2026-07",
       "control-tower-operasjon-kommers-2026-07",
