@@ -1,5 +1,6 @@
 import { faginnleggDetailPath } from "../lib/faginnlegg-types";
 import type { RelevantVidereLink } from "../lib/faginnlegg-relevant-videre";
+import { ROW_JULEKALENDER_LIVE_URL } from "../lib/row-solutions-brand";
 import { SMB_SALGSFLYT_PILOT_PATH } from "../lib/smb-salgsflyt-brand";
 import { buildAiValueLabRelevantVidere } from "./ai-value-lab-faginnlegg-serie";
 import { BOK_ROUTE } from "./bok-prosjekt-innhold";
@@ -169,6 +170,33 @@ export const FAGINNLEGG_AUTHORITY: Record<string, FaginnleggAuthorityEntry> = {
       { href: "/faginnlegg", label: { no: "Faginnlegg", en: "Articles" } },
     ],
   },
+  "row-julekalenderen-2026-2026-11": {
+    slug: "row-julekalenderen-2026-2026-11",
+    cluster: "kommersiell-salg",
+    role: "core-support",
+    ownedIntents: [
+      "ROW-kalenderen",
+      "adventskalender",
+      "kundereise",
+      "kommersiell flyt",
+      "Row Solutions",
+      "digital kundeinteraksjon",
+    ],
+    coreSupportSlugs: [
+      "fornoyd-kunde-lojal-kunde-2026-09",
+      "de-beste-kommersielle-grepene-2026-09",
+    ],
+    secondarySupportSlugs: ["hvor-mye-salg-virksomheten-glipp-av-2026-10"],
+    relevantVidere: [
+      { href: "/row-julekalenderen-2026", label: { no: "Se porteføljecasen: ROW-kalenderen 2026", en: "See portfolio case: ROW Calendar 2026" } },
+      { href: ROW_JULEKALENDER_LIVE_URL, label: { no: "Opplev ROW-kalenderen", en: "Experience the ROW calendar" } },
+      { href: "/row-solutions", label: { no: "Row Solutions – plattform og samarbeid", en: "Row Solutions – platform and collaboration" } },
+      articleLink("fornoyd-kunde-lojal-kunde-2026-09", {
+        no: "Les også: Fornøyd kunde, lojal kunde",
+        en: "Read also: Satisfied customer, loyal customer",
+      }),
+    ],
+  },
   "hvor-mye-salg-virksomheten-glipp-av-2026-10": {
     slug: "hvor-mye-salg-virksomheten-glipp-av-2026-10",
     cluster: "kommersiell-salg",
@@ -183,6 +211,7 @@ export const FAGINNLEGG_AUTHORITY: Record<string, FaginnleggAuthorityEntry> = {
     coreSupportSlugs: [
       "salgsledelse-i-praksis-2026-08",
       "crm-mer-enn-et-systemprosjekt-2026-09",
+      "row-julekalenderen-2026-2026-11",
     ],
     relevantVidere: [
       { href: SMB_SALGSFLYT_PILOT_PATH, label: { no: "Se prosjektet: SMB Salgsflyt-sjekken 2.0", en: "See project: SMB Sales Flow Check 2.0" } },

@@ -13,6 +13,7 @@ import {
   PROJECT_CTA_SECONDARY_CLASS,
   PROJECT_CTA_TERTIARY_CLASS,
 } from "../../lib/project-v2-cta-styles";
+import { requestAssistantChatOpen } from "../../lib/assistant-open-bridge";
 
 type ProjectCTAGroupProps = {
   lang: Lang;
@@ -55,6 +56,29 @@ function CtaButton({
       <span className={className} aria-disabled="true">
         {label}
       </span>
+    );
+  }
+
+  if (action.opensAssistantChat) {
+    const fallback =
+      action.assistantChatFallbackHref &&
+      !action.assistantChatFallbackHref.startsWith("http")
+        ? localePathFromNoPath(action.assistantChatFallbackHref, lang)
+        : action.assistantChatFallbackHref ?? localePathFromNoPath("/kontakt", lang);
+    return (
+      <button
+        type="button"
+        className={className}
+        aria-label={ariaLabel ?? label}
+        onClick={() => {
+          if (!requestAssistantChatOpen()) {
+            window.location.assign(fallback);
+          }
+        }}
+      >
+        {label}
+        <ChevronRight size={16} aria-hidden="true" />
+      </button>
     );
   }
 

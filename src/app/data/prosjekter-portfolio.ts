@@ -17,7 +17,9 @@ import { aiArkitekturBeslutningsstotte } from "./prosjekter/ai-arkitektur-beslut
 import { aiValueLabOslo } from "./prosjekter/ai-value-lab-oslo";
 import { aiFaginnleggHub } from "./prosjekter/ai-faginnlegg-hub";
 import { mariusottesenNettside } from "./prosjekter/mariusottesen-nettside";
+import { mariusDigitaleAiAssistent } from "./prosjekter/marius-digitale-ai-assistent";
 import { rowSolutions } from "./prosjekter/row-solutions";
+import { rowJulekalenderen2026 } from "./prosjekter/row-julekalenderen-2026";
 import { aiLaget } from "./prosjekter/ai-laget";
 
 /** Fremhevet øverst på /prosjekter — ikke gjengitt som fullt kort i kategorilisten. */
@@ -81,13 +83,14 @@ export const PROSJEKT_PORTFOLIO_KATEGORIER: ProsjektPortfolioKategori[] = [
     },
     metadataLabel: { no: "App og verktøy", en: "App and tool" },
     projects: [
-      { id: "predictive-sales-coach-2026", introSlug: "psc" },
-      { id: "flowsignal-2026-05", introSlug: "flowsignal" },
+      { id: "marius-digitale-ai-assistent-2026", introSlug: "ai-assistent" },
       { id: "smb-salgsflyt-sjekken-2026", introSlug: "salgsflyt" },
       { id: "ai-readiness-scan-2026-06", introSlug: "readiness-scan" },
       { id: "ai-discovery-2026-11", introSlug: "ai-discovery" },
-      { id: "event-planner-2026-08", introSlug: "event-planner" },
+      { id: "predictive-sales-coach-2026", introSlug: "psc" },
+      { id: "flowsignal-2026-05", introSlug: "flowsignal" },
       { id: "bilagsassistent-2026-09", introSlug: "bilagsassistent" },
+      { id: "event-planner-2026-08", introSlug: "event-planner" },
     ],
   },
   {
@@ -103,6 +106,7 @@ export const PROSJEKT_PORTFOLIO_KATEGORIER: ProsjektPortfolioKategori[] = [
     },
     metadataLabel: { no: "Case og implementering", en: "Case and implementation" },
     projects: [
+      { id: "row-julekalenderen-2026", introSlug: "row-julekalender" },
       { id: "prosjektoppgave-strategisk-implementering-2026", introSlug: "strategisk" },
       { id: "skoyenasen-tannklinikk-2026", introSlug: "tannklinikk" },
       { id: "mariusottesen-no-2025", introSlug: "nettside" },
@@ -180,7 +184,9 @@ const legacyProsjekter: ProsjektType[] = [
   bilagsassistent,
   pscPromoVideo,
   mariusottesenNettside,
+  mariusDigitaleAiAssistent,
   rowSolutions,
+  rowJulekalenderen2026,
   aiLaget,
   prosjektoppgaveStrategiskImplementering,
   skoyenasenTannklinikk,

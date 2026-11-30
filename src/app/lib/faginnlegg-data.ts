@@ -19,6 +19,7 @@ import { skalarInnovasjonIdeerVerdi } from "../data/innlegg/skalar-innovasjon-id
 import { hvorMyeSalgVirksomhetenGlippAv } from "../data/innlegg/hvor-mye-salg-virksomheten-glipp-av";
 import { femtiArSkrevetBok } from "../data/innlegg/femti-ar-skrevet-bok";
 import { narAlleKanByggeFuse } from "../data/innlegg/nar-alle-kan-bygge-fuse";
+import { rowJulekalenderen202611 } from "../data/innlegg/row-julekalenderen-2026-2026-11";
 import { aiValueLabShareTellLearn202611 } from "../data/innlegg/ai-value-lab-share-tell-learn-2026-11";
 import { hvaSierAiOmBedriftenDin } from "../data/innlegg/hva-sier-ai-om-bedriften-din";
 import { enrichFaginnleggHasTags } from "./faginnlegg-innhold";
@@ -56,6 +57,7 @@ function normalizeFaginnlegg(innlegg: FaginnleggInnlegg): FaginnleggInnlegg {
 export function getAlleFaginnlegg(): FaginnleggInnlegg[] {
   return (
     [
+      rowJulekalenderen202611,
       aiValueLabShareTellLearn202611,
       hvaSierAiOmBedriftenDin,
       narAlleKanByggeFuse,

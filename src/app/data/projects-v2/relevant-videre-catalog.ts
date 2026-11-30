@@ -1,6 +1,6 @@
 import type { ProjectFagPerspektivLink, ProjectRelevantSurface } from "./types";
 import { BOK_ROUTE } from "../bok-prosjekt-innhold";
-import { ROW_SOLUTIONS_LIVE_URL } from "../../lib/row-solutions-brand";
+import { ROW_JULEKALENDER_LIVE_URL, ROW_SOLUTIONS_LIVE_URL } from "../../lib/row-solutions-brand";
 
 type Link = ProjectFagPerspektivLink;
 
@@ -223,6 +223,10 @@ export const RELEVANT_VIDERE_BY_PROJECT_SLUG: Record<string, Link[]> = {
       no: "Fra koding i 1999 til AI-revolusjon i 2026 – ny hjemmeside og nytt consultingselskap! →",
       en: "From coding in 1999 to AI revolution in 2026 - new website and new consulting company! →",
     }),
+    proj("/marius-digitale-ai-assistent", {
+      no: "Marius' AI-chatbot på nettsiden →",
+      en: "Marius' AI chatbot on the website →",
+    }, detailOnly),
     bookLink(BOK_RELEVANT_NETTSIDE, overviewOnly),
     bookLink(BOK_RELEVANT_STANDARD),
     proj("/prosjekter", {
@@ -230,7 +234,33 @@ export const RELEVANT_VIDERE_BY_PROJECT_SLUG: Record<string, Link[]> = {
       en: "See the full AI project portfolio →",
     }, detailOnly),
   ],
+  "marius-digitale-ai-assistent": [
+    proj("/mariusottesen-nettside", {
+      no: "Nettside for mariusottesen.no →",
+      en: "Website for mariusottesen.no →",
+    }, detailOnly),
+    proj("/consulting", {
+      no: "Marius Ottesen Consulting →",
+      en: "Marius Ottesen Consulting →",
+    }, detailOnly),
+    art("ai-governance-i-praksis-01", {
+      no: "AI-governance i praksis →",
+      en: "AI governance in practice →",
+    }),
+    ext("https://www.mariusottesen.no/?openChat=1", {
+      no: "Test AI-chatboten →",
+      en: "Try the AI chatbot →",
+    }),
+  ],
   "row-solutions": [
+    proj("/row-julekalenderen-2026", {
+      no: "ROW-kalenderen 2026 – porteføljecase →",
+      en: "ROW Calendar 2026 – portfolio case →",
+    }),
+    ext(ROW_JULEKALENDER_LIVE_URL, {
+      no: "Opplev ROW-kalenderen →",
+      en: "Experience the ROW calendar →",
+    }),
     ext(ROW_SOLUTIONS_LIVE_URL, {
       no: "Besøk Row Solutions →",
       en: "Visit Row Solutions →",
@@ -262,6 +292,28 @@ export const RELEVANT_VIDERE_BY_PROJECT_SLUG: Record<string, Link[]> = {
     ext("https://rowsolutions.no/innsikt/marketing-skaper-ikke-verdi-for-noen-folger-opp", {
       no: "Marketing skaper ikke verdi – hvis ingen følger opp →",
       en: "Marketing does not create value – if no one follows up →",
+    }, detailOnly),
+  ],
+  "row-julekalenderen-2026": [
+    art("row-julekalenderen-2026-2026-11", {
+      no: "Lederinnlegg: 24 luker, 24 grep →",
+      en: "Leadership article: 24 doors, 24 steps →",
+    }, detailOnly),
+    ext(ROW_JULEKALENDER_LIVE_URL, {
+      no: "Opplev ROW-kalenderen →",
+      en: "Experience the ROW calendar →",
+    }),
+    proj("/row-solutions", {
+      no: "Row Solutions – plattform og samarbeid →",
+      en: "Row Solutions – platform and collaboration →",
+    }),
+    ext(ROW_SOLUTIONS_LIVE_URL, {
+      no: "Besøk rowsolutions.no →",
+      en: "Visit rowsolutions.no →",
+    }),
+    ext("https://rowsolutions.no/metoder/smb-salgsflyt-sjekken", {
+      no: "SMB Salgsflyt-sjekken →",
+      en: "SMB Sales Flow Check →",
     }, detailOnly),
   ],
   "agentisk-arbeidsflyt": [

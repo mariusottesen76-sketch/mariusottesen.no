@@ -43,6 +43,10 @@ const tekster: Record<string, Record<Lang, string>> = {
     no: "Nettsiden er bygget som min egen leder- og porteføljeplattform, men viser også at jeg kan bygge og publisere profesjonelle nettsider fra idé til live løsning. Modellen kan tilpasses andre profiler, selskaper, bransjer og formål — for eksempel employer branding, consulting-porteføljer, case-sider, produktlandingssider og integrerte demonstratorer.",
     en: "The website is built as my own leadership and portfolio platform, but also demonstrates that I can build and publish professional websites from idea to live solution. The model can be adapted for other profiles, organisations, industries and purposes — for example employer branding, consulting portfolios, case pages, product landing pages and integrated demonstrators.",
   },
+  "marius-digitale-ai-assistent-2026": {
+    no: "Assistenten er bygget for mariusottesen.no, men arkitekturen kan tilpasses andre virksomheter med godkjent kunnskapsinnhold. Videre spor inkluderer mer avansert RAG, innsikt fra henvendelser (med personvern), MCP/integrasjoner og tilpasning — som muligheter, ikke ferdig produksjon for alle virksomheter.",
+    en: "The assistant is built for mariusottesen.no, but the architecture can be adapted for other organisations with approved knowledge content. Further tracks include more advanced RAG, insight from enquiries (with privacy), MCP/integrations and customisation — as possibilities, not finished production for every organisation.",
+  },
   "row-solutions-2026": {
     no: "Row Solutions er et kommersielt samarbeidsinitiativ med publisert og live plattform på rowsolutions.no. Arbeidsmetoden kan overføres til andre SMB-er, rådgivningsmiljøer og kunnskapsbedrifter som må koble posisjonering, tjenester, innhold og kommersiell digital tilstedeværelse.",
     en: "Row Solutions is a commercial collaboration initiative with a published, live platform at rowsolutions.no. The working method can be transferred to other SMBs, advisory environments and knowledge businesses that must connect positioning, services, content and commercial digital presence.",

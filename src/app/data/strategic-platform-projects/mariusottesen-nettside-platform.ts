@@ -130,6 +130,10 @@ export const mariusottesenNettsidePlatform: StrategicPlatformProject = {
         { no: "Tilgangsstyrte AI-demonstratorer og landingssider for utvalgte løsninger", en: "Access-controlled AI demonstrators and landing pages for selected solutions" },
         { no: "Case-side for Row Solutions i porteføljen, med lenke til den publiserte plattformen rowsolutions.no", en: "Case page for Row Solutions in the portfolio, linking to the published platform at rowsolutions.no" },
         { no: "Kontaktskjema med e-postintegrasjon", en: "Contact form with email integration" },
+        {
+          no: "Marius' digitale AI-assistent som eget prosjekt — kildebasert informasjonsformidling og samtalebasert navigasjon (se prosjektbeskrivelsen).",
+          en: "Marius' digital AI assistant as its own project — source-based information and conversation-led navigation (see the project description).",
+        },
         { no: "Responsivt design, SEO, metadata og forberedt deling på LinkedIn og X", en: "Responsive design, SEO, metadata and prepared sharing on LinkedIn and X" },
       ],
     },
@@ -174,6 +178,14 @@ export const mariusottesenNettsidePlatform: StrategicPlatformProject = {
           beskrivelse: {
             no: "Kontaktskjema, åpen søknad og nedlastbar CV.",
             en: "Contact form, open application and downloadable CV.",
+          },
+          bygget: true,
+        },
+        {
+          tittel: { no: "Digital AI-assistent", en: "Digital AI assistant" },
+          beskrivelse: {
+            no: "Publisert kunnskapsbasert assistent integrert på forsiden — dokumentert som eget prosjekt.",
+            en: "Published knowledge-based assistant integrated on the homepage — documented as its own project.",
           },
           bygget: true,
         },
@@ -222,6 +234,22 @@ export const mariusottesenNettsidePlatform: StrategicPlatformProject = {
         },
       ],
     },
+    contentSections: [
+      {
+        heading: { no: "Relatert delprosjekt", en: "Related sub-project" },
+        body: {
+          no: "Nettsiden inkluderer også Marius' digitale AI-assistent, utviklet som eget prosjekt for kildebasert informasjonsformidling og samtalebasert navigasjon.",
+          en: "The website also includes Marius' digital AI assistant, developed as its own project for source-based information and conversation-led navigation.",
+        },
+        link: {
+          href: "/marius-digitale-ai-assistent",
+          label: {
+            no: "Les om Marius' digitale AI-assistent →",
+            en: "Read about Marius' digital AI assistant →",
+          },
+        },
+      },
+    ],
     relevans: {
       heading: { no: "Hvorfor prosjektet er relevant", en: "Why the project is relevant" },
       sections: [

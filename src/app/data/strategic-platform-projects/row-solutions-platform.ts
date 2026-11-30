@@ -103,6 +103,17 @@ export const rowSolutionsPlatform: StrategicPlatformProject = {
     },
     contentSections: [
       {
+        heading: { no: "ROW-kalenderen 2026", en: "ROW Calendar 2026" },
+        body: {
+          no: "Et publisert eksempel på hvordan faglig innhold, digitale opplevelser og kundeinteraksjon kan kombineres på rowsolutions.no — interaktiv adventskalender med 24 grep for bedre kommersiell flyt.",
+          en: "A published example of how professional content, digital experiences and customer interaction can be combined on rowsolutions.no — interactive advent calendar with 24 steps for better commercial performance.",
+        },
+        link: {
+          href: "/row-julekalenderen-2026",
+          label: { no: "Se porteføljecasen for kalenderen →", en: "See the portfolio case for the calendar →" },
+        },
+      },
+      {
         heading: { no: "Tjenester og leveranseformer", en: "Services and delivery formats" },
         body: {
           no: "Arbeidet leveres gjennom seks leveranseformer, i tråd med tjenestestrukturen på rowsolutions.no:\n\n• Kartlegging og analyse\n• Workshop og ledersparring\n• Kurs, webinar og fagdag\n• Praktisk AI-trening\n• Sprint og pilot\n• Implementering og forbedring",

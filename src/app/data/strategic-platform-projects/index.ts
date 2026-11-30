@@ -9,7 +9,9 @@ import { salgsflytSjekkenPlatform } from "./salgsflyt-sjekken-platform";
 import { strategiskAiImplementeringPlatform } from "./strategisk-ai-implementering-platform";
 import { skoyenasenTannklinikkPlatform } from "./skoyenasen-tannklinikk-platform";
 import { mariusottesenNettsidePlatform } from "./mariusottesen-nettside-platform";
+import { mariusDigitaleAiAssistentPlatform } from "./marius-digitale-ai-assistent-platform";
 import { rowSolutionsPlatform } from "./row-solutions-platform";
+import { rowJulekalenderen2026Platform } from "./row-julekalenderen-2026-platform";
 import { agentiskArbeidsflytPlatform } from "./agentisk-arbeidsflyt-platform";
 import { aiInnsiktsOgInnholdsmotorPlatform } from "./ai-innsikts-og-innholdsmotor-platform";
 import { aiArkitekturBeslutningsstottePlatform } from "./ai-arkitektur-beslutningsstotte-platform";
@@ -32,7 +34,9 @@ const strategicPlatforms: StrategicPlatformProject[] = [
   strategiskAiImplementeringPlatform,
   skoyenasenTannklinikkPlatform,
   mariusottesenNettsidePlatform,
+  mariusDigitaleAiAssistentPlatform,
   rowSolutionsPlatform,
+  rowJulekalenderen2026Platform,
   agentiskArbeidsflytPlatform,
   aiInnsiktsOgInnholdsmotorPlatform,
   aiArkitekturBeslutningsstottePlatform,

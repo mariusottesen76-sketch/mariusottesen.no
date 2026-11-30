@@ -29,6 +29,11 @@ import {
   readWelcomeDismissedInSession,
   shouldRenderWelcomeTeaser,
 } from "./assistant-welcome-bubble";
+import {
+  ASSISTANT_OPEN_EVENT,
+  consumeAssistantOpenFromLocation,
+  setAssistantChatWidgetMounted,
+} from "../../lib/assistant-open-bridge";
 
 const REQUEST_TIMEOUT_MS = 28_000;
 
@@ -68,6 +73,21 @@ export default function AssistantChatWidget({ maxQuestionChars }: { maxQuestionC
     dismissWelcome();
     setOpen(true);
   }, [dismissWelcome]);
+
+  useEffect(() => {
+    setAssistantChatWidgetMounted(true);
+    return () => setAssistantChatWidgetMounted(false);
+  }, []);
+
+  useEffect(() => {
+    const onOpenRequest = () => openChat();
+    window.addEventListener(ASSISTANT_OPEN_EVENT, onOpenRequest);
+    return () => window.removeEventListener(ASSISTANT_OPEN_EVENT, onOpenRequest);
+  }, [openChat]);
+
+  useEffect(() => {
+    if (consumeAssistantOpenFromLocation()) openChat();
+  }, [openChat]);
 
   useEffect(() => {
     if (open || welcomeDismissed) return;

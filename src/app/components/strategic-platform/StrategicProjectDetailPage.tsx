@@ -16,7 +16,9 @@ import { smbSalgsflytSjekken } from "../../data/prosjekter/smb-salgsflyt-sjekken
 import { prosjektoppgaveStrategiskImplementering } from "../../data/prosjekter/prosjektoppgave-strategisk-implementering";
 import { skoyenasenTannklinikk } from "../../data/prosjekter/skoyenasen-tannklinikk";
 import { mariusottesenNettside } from "../../data/prosjekter/mariusottesen-nettside";
+import { mariusDigitaleAiAssistent } from "../../data/prosjekter/marius-digitale-ai-assistent";
 import { rowSolutions } from "../../data/prosjekter/row-solutions";
+import { rowJulekalenderen2026 } from "../../data/prosjekter/row-julekalenderen-2026";
 import { aiAssistertInnsiktsagent } from "../../data/prosjekter/ai-assistert-innsiktsagent";
 import { aiAssistertInnsiktsOgInnholdsagent } from "../../data/prosjekter/ai-assistert-innsikts-og-innholdsagent";
 import { aiArkitekturBeslutningsstotte } from "../../data/prosjekter/ai-arkitektur-beslutningsstotte";
@@ -96,7 +98,9 @@ const prosjektBySlug: Record<StrategicPlatformSlug, ProsjektType> = {
   "strategisk-ai-implementering": prosjektoppgaveStrategiskImplementering,
   "skoyenasen-tannklinikk": skoyenasenTannklinikk,
   "mariusottesen-nettside": mariusottesenNettside,
+  "marius-digitale-ai-assistent": mariusDigitaleAiAssistent,
   "row-solutions": rowSolutions,
+  "row-julekalenderen-2026": rowJulekalenderen2026,
   "agentisk-arbeidsflyt": aiAssistertInnsiktsagent,
   "ai-innsikts-og-innholdsmotor": aiAssistertInnsiktsOgInnholdsagent,
   "ai-arkitektur-beslutningsstotte": aiArkitekturBeslutningsstotte,

@@ -22,6 +22,10 @@ export type ProjectCtaAction = {
   ariaLabel?: LocalizedString;
   opensVideoModal?: boolean;
   videoPoster?: string;
+  /** Åpner site-wide assistent-chat (samme komponent som flytende knapp). */
+  opensAssistantChat?: boolean;
+  /** Brukes når chat-UI ikke er tilgjengelig (f.eks. deaktivert API). */
+  assistantChatFallbackHref?: string;
 };
 
 export type ProjectCtaConfig = {
@@ -117,6 +121,32 @@ function isExternalProjectHref(href: string): boolean {
 
 function contactHref(tema: ContactQueryTema, slug: string): string {
   return buildProjectContactHref(tema, slug);
+}
+
+const AI_CHATBOT_PROJECT_SLUG = "marius-digitale-ai-assistent";
+
+function assistantHomeOpenQueryHref(): string {
+  return `/?${new URLSearchParams({ openChat: "1" }).toString()}`;
+}
+
+function assistantChatCtaAction(
+  project: ProjectV2Record,
+  label: LocalizedString,
+): ProjectCtaAction {
+  return {
+    label,
+    opensAssistantChat: true,
+    assistantChatFallbackHref:
+      assistantHomeOpenQueryHref(),
+    ariaLabel: {
+      no: "Test AI-chatboten på mariusottesen.no",
+      en: "Try the AI chatbot on mariusottesen.no",
+    },
+  };
+}
+
+function isAiChatbotPortfolioProject(project: ProjectV2Record): boolean {
+  return project.slug === AI_CHATBOT_PROJECT_SLUG;
 }
 
 function secondaryContactTema(project: ProjectV2Record): ContactQueryTema {
@@ -220,6 +250,10 @@ function secondaryOverviewAction(project: ProjectV2Record): ProjectCtaAction {
     return isPlatformLive(project) ? openPlatformAction(project) : pendingPlatformAction();
   }
 
+  if (isAiChatbotPortfolioProject(project) && project.ctaLabels?.overviewSecondary) {
+    return assistantChatCtaAction(project, project.ctaLabels.overviewSecondary);
+  }
+
   if (project.ctaLabels?.overviewSecondary) {
     if (project.liveSolutionUrl && project.accessMode === "public") {
       return {
@@ -278,6 +312,16 @@ function secondaryOverviewAction(project: ProjectV2Record): ProjectCtaAction {
 }
 
 function primaryDetailAction(project: ProjectV2Record): ProjectCtaAction {
+  if (isAiChatbotPortfolioProject(project)) {
+    return assistantChatCtaAction(
+      project,
+      project.ctaLabels?.detailPrimary ?? {
+        no: "Test AI-chatboten",
+        en: "Try the AI chatbot",
+      },
+    );
+  }
+
   if (isEventPlannerWithDemo(project)) {
     return {
       href: project.liveSolutionUrl!,
@@ -383,6 +427,15 @@ function secondaryDetailAction(project: ProjectV2Record): ProjectCtaAction | und
       if (project.slug === "row-solutions") {
         return { href: "/prosjekter", label: project.ctaLabels?.detailSecondary ?? labels.backToProjects };
       }
+      if (project.slug === "row-julekalenderen-2026") {
+        return {
+          href: "/row-solutions",
+          label: project.ctaLabels?.detailSecondary ?? {
+            no: "Se Row Solutions-prosjektet",
+            en: "See the Row Solutions project",
+          },
+        };
+      }
       if (project.slug === "ai-laget") {
         return {
           href: AI_LAGET_TEAM_URL,
@@ -427,6 +480,15 @@ function tertiaryDetailAction(project: ProjectV2Record): ProjectCtaAction | unde
   }
   if (project.slug === "ai-discovery") {
     return { href: "/prosjekter", label: labels.backToProjects };
+  }
+  if (project.slug === "row-julekalenderen-2026") {
+    return {
+      href: contactHref(CONTACT_QUERY_TEMA.anvendelse, project.slug),
+      label: {
+        no: "Diskuter et lignende prosjekt",
+        en: "Discuss a similar project",
+      },
+    };
   }
   return undefined;
 }

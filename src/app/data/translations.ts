@@ -430,10 +430,23 @@ const translations: Translations = {
     no: "Nettside for lederprofil, portefølje, faginnlegg og tilgangsstyrte AI-demonstratorer",
     en: "Website for leadership profile, portfolio, articles and access-controlled AI demonstrators",
   },
+  "prosjekter.intro.punkt.ai-assistent.label": {
+    no: "Marius' AI-chatbot og digitale assistent",
+    en: "Marius' AI chatbot and digital assistant",
+  },
+  "prosjekter.intro.punkt.ai-assistent.desc": {
+    no: "AI-chatbot som svarer, veileder og gjør kunnskap tilgjengelig — kildebasert, norsk og engelsk",
+    en: "AI chatbot that answers, guides and makes knowledge accessible — source-based, Norwegian and English",
+  },
   "prosjekter.intro.punkt.row-solutions.label": { no: "Row Solutions", en: "Row Solutions" },
   "prosjekter.intro.punkt.row-solutions.desc": {
     no: "Aktivt kommersielt samarbeid med publisert plattform på rowsolutions.no. Denne siden dokumenterer Marius' porteføljebidrag til utviklingen — ikke en upublisert prototype.",
     en: "Active commercial collaboration with a published platform at rowsolutions.no. This page documents Marius' portfolio contribution to the work — not an unpublished prototype.",
+  },
+  "prosjekter.intro.punkt.row-julekalender.label": { no: "ROW-kalenderen 2026", en: "ROW Calendar 2026" },
+  "prosjekter.intro.punkt.row-julekalender.desc": {
+    no: "Publisert adventskalender med 24 grep for bedre kommersiell flyt — digital kundeinteraksjon i Row Solutions-regi",
+    en: "Published advent calendar with 24 steps for better commercial performance — digital customer interaction under Row Solutions",
   },
   "prosjekter.intro.punkt.ai-laget.label": { no: "AI-laget", en: "AI-laget" },
   "prosjekter.intro.punkt.ai-laget.desc": {
