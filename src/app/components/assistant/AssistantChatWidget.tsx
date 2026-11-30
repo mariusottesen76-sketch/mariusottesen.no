@@ -23,6 +23,12 @@ import {
   messagesForDisplay,
   shouldStickScrollToBottom,
 } from "./assistant-chat-ui-state";
+import {
+  ASSISTANT_WELCOME_DELAY_MS,
+  markWelcomeSeenInSession,
+  readWelcomeDismissedInSession,
+  shouldRenderWelcomeTeaser,
+} from "./assistant-welcome-bubble";
 
 const REQUEST_TIMEOUT_MS = 28_000;
 
@@ -48,6 +54,26 @@ export default function AssistantChatWidget({ maxQuestionChars }: { maxQuestionC
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
   const [extraSuggestionsOpen, setExtraSuggestionsOpen] = useState(false);
   const [suggestionsReopened, setSuggestionsReopened] = useState(false);
+  const [welcomeTimedIn, setWelcomeTimedIn] = useState(false);
+  const [welcomeDismissed, setWelcomeDismissed] = useState(() =>
+    typeof window !== "undefined" ? readWelcomeDismissedInSession(sessionStorage) : true
+  );
+
+  const dismissWelcome = useCallback(() => {
+    markWelcomeSeenInSession(sessionStorage);
+    setWelcomeDismissed(true);
+  }, []);
+
+  const openChat = useCallback(() => {
+    dismissWelcome();
+    setOpen(true);
+  }, [dismissWelcome]);
+
+  useEffect(() => {
+    if (open || welcomeDismissed) return;
+    const delayTimer = window.setTimeout(() => setWelcomeTimedIn(true), ASSISTANT_WELCOME_DELAY_MS);
+    return () => window.clearTimeout(delayTimer);
+  }, [open, welcomeDismissed]);
 
   useEffect(() => {
     if (open && !introShown) {
@@ -206,12 +232,49 @@ export default function AssistantChatWidget({ maxQuestionChars }: { maxQuestionC
     void sendQuestion(draft);
   };
 
+  const showWelcomeTeaser = shouldRenderWelcomeTeaser({
+    chatOpen: open,
+    dismissedInSession: welcomeDismissed,
+    teaserTimedIn: welcomeTimedIn,
+  });
+
   return (
     <>
+      {showWelcomeTeaser && (
+        <div
+          role="region"
+          aria-labelledby="assistant-welcome-title"
+          className="fixed z-[54] bottom-[4.75rem] right-3 left-3 sm:left-auto sm:right-6 sm:bottom-[5.75rem] sm:w-[min(calc(100vw-2rem),19rem)] rounded-2xl border border-slate-700/80 bg-slate-950/95 shadow-xl shadow-black/40 backdrop-blur-md p-3.5 motion-safe:transition-opacity motion-safe:duration-300 motion-reduce:transition-none"
+        >
+          <div className="flex items-start justify-between gap-2 mb-1.5">
+            <p id="assistant-welcome-title" className="text-xs font-bold text-white leading-snug pr-1">
+              {copy.welcomeTitle}
+            </p>
+            <button
+              type="button"
+              onClick={dismissWelcome}
+              className="shrink-0 rounded-md p-1 text-slate-400 hover:text-white hover:bg-slate-800/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+              aria-label={copy.welcomeClose}
+            >
+              <X className="h-4 w-4" aria-hidden />
+            </button>
+          </div>
+          <p className="text-sm font-medium text-indigo-100/95">{copy.welcomeGreeting}</p>
+          <p className="mt-1 text-xs leading-relaxed text-slate-300">{copy.welcomeBody}</p>
+          <button
+            type="button"
+            onClick={openChat}
+            className="mt-3 w-full rounded-xl border border-indigo-500/50 bg-indigo-600/90 px-3 py-2 text-xs font-semibold text-white hover:bg-indigo-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300"
+          >
+            {copy.welcomeOpenChat}
+          </button>
+        </div>
+      )}
+
       <button
         ref={launcherRef}
         type="button"
-        onClick={() => setOpen(true)}
+        onClick={openChat}
         tabIndex={open ? -1 : 0}
         aria-hidden={open}
         className={
@@ -336,6 +399,26 @@ export default function AssistantChatWidget({ maxQuestionChars }: { maxQuestionC
             >
               {copy.bilingualHint}
             </p>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-slate-500">
+              <a
+                href={`tel:${copy.contactPhoneTel}`}
+                className="hover:text-indigo-200 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 rounded-sm"
+              >
+                {copy.contactPhoneDisplay}
+              </a>
+              <a
+                href={`mailto:${copy.contactEmail}`}
+                className="[overflow-wrap:anywhere] hover:text-indigo-200 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 rounded-sm"
+              >
+                {copy.contactEmail}
+              </a>
+              <Link
+                href={copy.contactHref}
+                className="font-medium text-indigo-300/90 hover:text-indigo-200 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 rounded-sm"
+              >
+                {copy.contactPageLabel}
+              </Link>
+            </div>
             <label className="sr-only" htmlFor="assistant-chat-input">
               {copy.placeholder}
             </label>

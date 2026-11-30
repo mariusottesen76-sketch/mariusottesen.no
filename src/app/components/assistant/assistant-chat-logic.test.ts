@@ -23,17 +23,19 @@ describe("assistant chat UI logic", () => {
   });
 
   it("copy includes contact paths per language", () => {
-    assert.equal(getAssistantUiCopy("no").contactHref, "/consulting");
-    assert.equal(getAssistantUiCopy("en").contactHref, "/en/consulting");
+    assert.equal(getAssistantUiCopy("no").contactHref, "/kontakt");
+    assert.equal(getAssistantUiCopy("en").contactHref, "/en/contact");
+    assert.equal(getAssistantUiCopy("no").contactPhoneDisplay, "+47 470 12 005");
+    assert.equal(getAssistantUiCopy("no").contactEmail, "marius.ottesen.76@gmail.com");
     assert.equal(getAssistantUiCopy("no").launcherLabel, "Utforsk Marius");
     assert.equal(getAssistantUiCopy("en").launcherLabel, "Explore Marius");
     assert.equal(getAssistantUiCopy("no").bilingualHint, "Still spørsmål på norsk eller engelsk.");
     assert.equal(getAssistantUiCopy("en").bilingualHint, "Ask in Norwegian or English.");
     assert.deepEqual(getAssistantUiCopy("no").suggestions, [
-      "Hvordan kan Marius hjelpe virksomheten vår?",
-      "Hvilke lederroller passer Marius til?",
+      "Hva er Marius' ledererfaring?",
       "Hva tilbyr Marius Ottesen Consulting?",
-      "Hva er Row Solutions, og hvordan kan de hjelpe oss?",
+      "Hvilke AI-prosjekter har han utviklet?",
+      "Hvordan kan jeg kontakte Marius?",
     ]);
   });
 
