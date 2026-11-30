@@ -82,13 +82,16 @@ describe("07H factual regression (deterministic, no Anthropic)", () => {
 
   it("profile and experience excerpts ground BI study and personalansvar", () => {
     const home = lookupKnowledgeSource("tab:home:no");
+    const cv = lookupKnowledgeSource("tab:cv:no");
     const exp = lookupKnowledgeSource("tab:experience:no");
     assert.equal(home.ok, true);
+    assert.equal(cv.ok, true);
     assert.equal(exp.ok, true);
-    if (!home.ok || !exp.ok) return;
+    if (!home.ok || !cv.ok || !exp.ok) return;
     const h = home.excerpt.text.toLowerCase();
+    const c = cv.excerpt.text.toLowerCase();
     const e = exp.excerpt.text.toLowerCase();
-    assert.match(h, /generative ai for business/);
+    assert.match(c, /generative ai for business/);
     assert.match(h, /personalansvar/);
     assert.match(e, /mundipharma/);
     assert.match(e, /franzefoss gjenvinning/);

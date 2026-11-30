@@ -1,5 +1,6 @@
 import type { Lang } from "../../LanguageContext";
 import { getProfilData } from "../../data/profil";
+import { getMergedCoreCompetenceThemes } from "../../data/competence-facts";
 import { MOTIVATION_AND_FIT } from "../../data/open-application-knowledge";
 import { normalizeExcerptForAssistant } from "./excerpt-voice";
 import {
@@ -68,11 +69,12 @@ export function tryGroundedProfileAnswer(
   }
 
   if (isCoreCompetencyQuestion(q)) {
-    const list = p.kompetanse.join("; ");
+    const themes = getMergedCoreCompetenceThemes(lang);
+    const lead = themes.slice(0, 10).join("; ");
     const text =
       lang === "no"
-        ? `Marius' kjernekompetanse (profil) er: ${list}. Profilen prioriterer kommersiell og salgsledelse, resultatansvar og gjennomføring; digital transformasjon og praktisk AI inngår som ett fagområde blant flere — ikke som hele bildet.`
-        : `Marius' core competencies (profile) are: ${list}. The profile prioritises commercial and sales leadership, accountability and execution; digital transformation and practical AI are one competency area among several — not the whole picture.`;
+        ? `Marius' kjernekompetanse er dokumentert på profilen og i godkjent CV — samme profil, ulikt detaljnivå. Samlet: ${lead}. Profilen vektlegger kommersiell og salgsledelse, resultat- og personalansvar og gjennomføring; CV-en utdyper bl.a. drift, rekruttering, budsjetter og forretningsutvikling. Praktisk AI/digitalisering er komplement, ikke hele bildet.`
+        : `Marius' core competencies are documented on the profile and in the approved CV — same profile at different detail levels. Combined: ${lead}. The profile emphasises commercial and sales leadership, results/people accountability and execution; the CV adds operations, recruitment, budgets and business development. Practical AI/digitalisation is a complement, not the whole picture.`;
     return { answer: say(text, lang), sourceIds: [home, cv] };
   }
 

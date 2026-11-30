@@ -10,6 +10,7 @@ import { tryGroundedPublicContactAnswer } from "./grounded-contact-answer";
 import { tryGroundedProfileAnswer } from "./grounded-profile-answer";
 import { tryGroundedConsultingDeliveryAnswer } from "./grounded-consulting-delivery-answer";
 import { tryGroundedEntityRelationshipAnswer } from "./grounded-entity-relationship-answer";
+import { tryGroundedAcademicFactsAnswer } from "./grounded-academic-facts";
 
 /** Begrenset sjekk mot autoritative kilder før NOT_ON_SITE — ingen modell, ingen full manifest-skanning. */
 export function tryAuthoritativeGroundedAnswer(
@@ -17,6 +18,7 @@ export function tryAuthoritativeGroundedAnswer(
   lang: Lang
 ): { answer: string; sourceIds: string[] } | null {
   return (
+    tryGroundedAcademicFactsAnswer(question, lang) ??
     tryGroundedEntityRelationshipAnswer(question, lang) ??
     tryGroundedGenerativeAiCourseLeadershipLinkAnswer(question, lang) ??
     tryGroundedEducationAnswer(question, lang) ??

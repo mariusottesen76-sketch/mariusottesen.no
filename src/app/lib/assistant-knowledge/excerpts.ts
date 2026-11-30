@@ -3,8 +3,9 @@ import { getProfilData } from "../../data/profil";
 import { getErfaringData } from "../../data/erfaringInnhold";
 import { getMocResultaterPunkter } from "../../data/moc-consulting-resultater";
 import { getHovedpakker } from "../../data/consulting";
-import { getDokumentasjonData } from "../../data/dokumentasjon";
+import { formatCvAssistantKnowledgeBlock, getDokumentasjonData } from "../../data/dokumentasjon";
 import { formatCareerInventoryPlain } from "../../data/career-facts";
+import { formatMergedCoreCompetenceBlock } from "../../data/competence-facts";
 import { formatOpenApplicationExcerpt } from "../../data/open-application-knowledge";
 import { getRekruttererVerdiData } from "../../data/rekrutterer-verdi";
 import { getTranslation } from "../../data/translations";
@@ -29,6 +30,7 @@ import { buildPortfolioHubExcerpt } from "./portfolio-hub-excerpt";
 import { joinParagraphs, scrubSensitiveExcerptText, stripHtmlToPlainText, truncatePlainText } from "./text-utils";
 
 const EXCERPT_MAX = 2_400;
+const CV_EXCERPT_MAX = 5_000;
 
 function excerpt(
   sourceId: string,
@@ -56,12 +58,12 @@ function sitePageExcerpt(ref: Extract<KnowledgeContentRef, { kind: "site-page" }
           [
             p.ingress,
             p.intro,
-            ...p.proofPoints.map((pt) => `Dokumentert resultat: ${pt}`),
-            `Aktuelle lederroller (utvalg): ${p.roller.slice(0, 6).join(", ")}`,
-            `Utdanning og videreutdanning: ${stripHtmlToPlainText(p.utdanning)}`,
-            ...p.lederprofil.map((c) => `${c.title}: ${c.text}`),
-            `Personlige superstyrker: ${p.styrker.join(", ")}`,
             `Kjernekompetanse (profil): ${p.kompetanse.join("; ")}`,
+            formatMergedCoreCompetenceBlock(lang),
+            `Utdanning og videreutdanning: ${stripHtmlToPlainText(p.utdanning)}`,
+            ...p.proofPoints.slice(0, 3).map((pt) => `Dokumentert resultat: ${pt}`),
+            `Aktuelle lederroller (utvalg): ${p.roller.slice(0, 4).join(", ")}`,
+            ...p.lederprofil.map((c) => `${c.title}: ${c.text}`),
             p.aiSeksjon,
           ],
           EXCERPT_MAX
@@ -87,8 +89,16 @@ function sitePageExcerpt(ref: Extract<KnowledgeContentRef, { kind: "site-page" }
         lang,
         "partial",
         joinParagraphs(
-          [e.intro, fullCvHint, `Arbeidsgivere (utvalg): ${employerIndex}`, ...otherSnippets, ...tailJobs, ...jobSnippets],
-          EXCERPT_MAX
+          [
+            e.intro,
+            fullCvHint,
+            formatCareerInventoryPlain(lang),
+            `Arbeidsgivere (utvalg): ${employerIndex}`,
+            ...otherSnippets,
+            ...tailJobs,
+            ...jobSnippets,
+          ],
+          CV_EXCERPT_MAX
         )
       );
     }
@@ -110,15 +120,17 @@ function sitePageExcerpt(ref: Extract<KnowledgeContentRef, { kind: "site-page" }
       const d = getDokumentasjonData(lang);
       const rv = getRekruttererVerdiData(lang).verdiSituasjoner;
       const valueCards = rv.kort.map((k) => `${k.title}: ${k.text}`);
-      return excerpt(
+      const cvPdfBlock = formatCvAssistantKnowledgeBlock(lang);
+      const text = joinParagraphs(
+        [d.intro, cvPdfBlock, rv.ingress, ...valueCards, ...d.resultater, ...d.kompetanse],
+        CV_EXCERPT_MAX
+      );
+      return {
         sourceId,
         lang,
-        "partial",
-        joinParagraphs(
-          [d.intro, rv.ingress, ...valueCards, ...d.resultater, ...d.kompetanse.slice(0, 6)],
-          EXCERPT_MAX
-        )
-      );
+        level: "partial" as const,
+        text: scrubSensitiveExcerptText(truncatePlainText(text, CV_EXCERPT_MAX)),
+      };
     }
     case "contact": {
       return excerpt(sourceId, lang, "partial", getTranslation("kontakt.intro", lang));

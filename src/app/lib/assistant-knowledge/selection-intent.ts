@@ -253,6 +253,16 @@ export function inferSelectionIntent(question: string, lang: Lang = "no"): Selec
     preferredCategories.push("cv", "experience");
     tabHints.push("cv");
   }
+  if (
+    /\b(karakter\w*|grade\w*|gpa|studiepoeng|credit\w*|siviløkonom|\bbi\b|utah|universitet\w*|akademisk\w*|academic|masterkurs)\b/i.test(
+      q
+    ) ||
+    /\b(hvor\s+mange\s+a[\s-]?er|how\s+many\s+a'?s?\b|fått\s+a\b|got\s+(an?\s+)?a\b)/i.test(q) ||
+    /\b(hva|what)\s+(studerte|studied).{0,30}\b(usa|utah|bi)\b/i.test(q)
+  ) {
+    preferredCategories.unshift("cv", "career");
+    tabHints.unshift("cv", "career");
+  }
   if (/\b(referanser|referanse(r|ne)?|references?|testimonials?|anbefaling(er)?|endorsements?)\b/i.test(q)) {
     preferredCategories.push("references");
     tabHints.push("references");

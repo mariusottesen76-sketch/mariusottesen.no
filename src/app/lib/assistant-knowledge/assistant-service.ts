@@ -41,6 +41,7 @@ import { augmentForSiteSubjectRetrieval } from "./site-assistant-subject";
 import { normalizeAssistantQuestion } from "./assistant-question-normalize";
 import { tryGroundedPublicContactAnswer } from "./grounded-contact-answer";
 import { selectRelevantSourceIds } from "./source-selection";
+import { expandSourceIdsForQuestion } from "./companion-source-ids";
 import { detectCvIntent, isSectionTabDiscoveryQuestion, resolveSiteTabIntent } from "./site-tab-intent";
 import { tryTabSectionOverviewAnswer } from "./tab-section-answer";
 import {
@@ -295,7 +296,11 @@ export async function runAssistantQuery(
     ASSISTANT_LIMITS.maxQuestionChars
   );
   retrievalQuestion = augmentForSiteSubjectRetrieval(retrievalQuestion, ASSISTANT_LIMITS.maxQuestionChars);
-  const sourceIds = selectRelevantSourceIds(retrievalQuestion, lang, ASSISTANT_LIMITS.maxSources);
+  const sourceIds = expandSourceIdsForQuestion(
+    question,
+    lang,
+    selectRelevantSourceIds(retrievalQuestion, lang, ASSISTANT_LIMITS.maxSources)
+  );
   const contexts = loadSourceContexts(sourceIds, lang);
 
   if (isSectionTabDiscoveryQuestion(question)) {

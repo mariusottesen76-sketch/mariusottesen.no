@@ -4,6 +4,9 @@ export const linkedinUrl = "https://www.linkedin.com/in/mariusottesen/";
 
 /** Cache-bust når CV/søknad-PDF oppdateres (filnavn på disk: cv.pdf / soknad.pdf). */
 export const CV_PDF_VERSJON = "202611048";
+
+/** Strukturert utdanning og CV-fakta — se `cv-fakta.ts` (synk med cv.pdf). */
+export { formatCvAssistantKnowledgeBlock, getCvFakta, CV_BI_TOTAL_DOCUMENTED_CREDITS } from "./cv-fakta";
 export const cvPdfUrl = `/pdf/cv.pdf?v=${CV_PDF_VERSJON}`;
 export const soknadPdfUrl = `/pdf/soknad.pdf?v=${CV_PDF_VERSJON}`;
 /** Tre sider (som CV) kun for innebygd viser — unngår feil FitH-skala for én-siders fil. */
