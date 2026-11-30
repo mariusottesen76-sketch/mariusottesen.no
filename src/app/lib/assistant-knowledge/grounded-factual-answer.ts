@@ -130,6 +130,15 @@ export function isCompositeFactualQuestion(question: string): boolean {
   return false;
 }
 
+function isStandaloneLeadershipExperienceQuestion(question: string): boolean {
+  if (!/\b(ledererfaring|leadership\s+experience|leder\s+erfaring)\b/i.test(question)) return false;
+  const intents = detectFactualIntents(question);
+  if (!intents.has("leadership_experience")) return false;
+  if (intents.has("synthesis")) return false;
+  const other = [...intents].filter((i) => i !== "leadership_experience");
+  return other.length === 0;
+}
+
 /** Deterministic ANSWER for core CV facts documented on the site — no LLM. */
 export function tryGroundedFactualAnswer(
   question: string,
@@ -161,6 +170,19 @@ export function tryGroundedFactualAnswer(
         ? `Ja — nettsiden dokumenterer bred salgs- og kommersiell ledelseserfaring. ${p.intro} Profilen beskriver blant annet salgsledelse, salgsstrategi og P/L-ansvar i komplekse B2B-miljøer.`
         : `Yes — the site documents broad sales and commercial leadership experience. ${p.intro} The profile describes sales leadership, sales strategy and P&L accountability in complex B2B settings.`;
     return { answer: say(text, lang), sourceIds: [home, cv, experience] };
+  }
+
+  if (isStandaloneLeadershipExperienceQuestion(q)) {
+    const p = getProfilData(lang);
+    const teamLine =
+      p.proofPoints.find((x) => /10\s*-\s*20|personalansvar|people leadership|salgsorganisasjon/i.test(x)) ??
+      p.proofPoints[0] ??
+      "";
+    const text =
+      lang === "no"
+        ? `Dokumentert ledererfaring (profil, erfaring og CV): ${p.intro.split(".")[0]}. ${teamLine} Erfaringssiden og resultatsiden utdyper roller, ansvar og resultater.`
+        : `Documented leadership experience (profile, experience and CV): ${p.intro.split(".")[0]}. ${teamLine} The experience and results pages detail roles, accountability and outcomes.`;
+    return { answer: say(text, lang), sourceIds: [home, experience, cv] };
   }
 
   if (/\b(personalansvar|personal\s+ansvar|people\s+(management|leadership|responsibility)|managed\s+employees)\b/i.test(q)) {

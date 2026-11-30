@@ -2,6 +2,7 @@ import type { Lang } from "../../LanguageContext";
 import { getCareerPositions } from "../../data/career-facts";
 import {
   detectTopicKeyInText,
+  explicitTopicOverridesClient,
   isExplicitTopicReset,
   isTopicFollowUpQuestion,
   topicSessionHint,
@@ -112,7 +113,9 @@ export function resolveConversationFocus(
   if (isConversationTopicReset(question)) return undefined;
 
   const explicitEmployer = detectEmployerKeyInText(question);
-  const explicitTopic = detectTopicKeyInText(question);
+  const clientTopic = client?.topicKey as TopicFocusKey | undefined;
+  const explicitTopic =
+    explicitTopicOverridesClient(question, clientTopic) ?? detectTopicKeyInText(question);
 
   if (explicitEmployer && explicitTopic) {
     return { employerKey: explicitEmployer, topicKey: explicitTopic };
@@ -132,8 +135,7 @@ export function resolveConversationFocus(
     }
   }
 
-  const clientTopic = client?.topicKey;
-  if (clientTopic && TOPIC_FOCUS_KEYS.includes(clientTopic as TopicFocusKey)) {
+  if (clientTopic && TOPIC_FOCUS_KEYS.includes(clientTopic)) {
     const topicKey = clientTopic as TopicFocusKey;
     if (
       !isConversationTopicReset(question) &&

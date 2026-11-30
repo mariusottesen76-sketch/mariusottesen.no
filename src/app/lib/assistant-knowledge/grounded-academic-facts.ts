@@ -2,7 +2,7 @@ import type { Lang } from "../../LanguageContext";
 import { getCvFakta, CV_BI_TOTAL_DOCUMENTED_CREDITS } from "../../data/cv-fakta";
 import { normalizeExcerptForAssistant } from "./excerpt-voice";
 import type { ConversationFocus } from "./conversation-context";
-import { isTopicFollowUpQuestion } from "./conversation-topic";
+import { detectTopicKeyInText, isTopicFollowUpQuestion } from "./conversation-topic";
 
 function tabCv(lang: Lang): string {
   return lang === "no" ? "tab:cv:no" : "tab:cv:en";
@@ -43,10 +43,9 @@ export function isAcademicGradeOrGpaQuestion(
   if (!q) return false;
   if (/\b(undervis\w*|teach\w*|lectur)/i.test(q)) return false;
 
-  if (
-    focus?.topicKey === "education" &&
-    isTopicFollowUpQuestion(q, "education")
-  ) {
+  if (focus?.topicKey === "education" && isTopicFollowUpQuestion(q, "education")) {
+    const explicit = detectTopicKeyInText(q);
+    if (explicit && explicit !== "education") return false;
     return true;
   }
 
