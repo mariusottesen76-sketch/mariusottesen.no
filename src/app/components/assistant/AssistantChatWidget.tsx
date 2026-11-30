@@ -155,8 +155,8 @@ export default function AssistantChatWidget({ maxQuestionChars }: { maxQuestionC
           body: JSON.stringify({
             question: trimmed,
             lang,
-            ...(conversationFocusRef.current?.employerKey
-              ? { context: { employerKey: conversationFocusRef.current.employerKey } }
+            ...(conversationFocusRef.current?.employerKey || conversationFocusRef.current?.topicKey
+              ? { context: conversationFocusRef.current }
               : {}),
           }),
           signal: controller.signal,
@@ -170,7 +170,13 @@ export default function AssistantChatWidget({ maxQuestionChars }: { maxQuestionC
         const outcome = chatOutcomeFromResponse(res.ok, res.status, body, lang, turnId);
         if ("conversationFocus" in body && res.ok) {
           const focus = (body as AssistantResponseBody).conversationFocus;
-          conversationFocusRef.current = focus?.employerKey ? { employerKey: focus.employerKey } : undefined;
+          conversationFocusRef.current =
+            focus?.employerKey || focus?.topicKey
+              ? {
+                  ...(focus.employerKey ? { employerKey: focus.employerKey } : {}),
+                  ...(focus.topicKey ? { topicKey: focus.topicKey } : {}),
+                }
+              : undefined;
         }
         setMessages((prev) => [...prev, outcome.message]);
         if (outcome.kind === "assistant" && liveRef.current) {

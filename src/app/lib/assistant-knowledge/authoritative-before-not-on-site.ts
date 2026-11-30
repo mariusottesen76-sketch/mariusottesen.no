@@ -11,14 +11,16 @@ import { tryGroundedProfileAnswer } from "./grounded-profile-answer";
 import { tryGroundedConsultingDeliveryAnswer } from "./grounded-consulting-delivery-answer";
 import { tryGroundedEntityRelationshipAnswer } from "./grounded-entity-relationship-answer";
 import { tryGroundedAcademicFactsAnswer } from "./grounded-academic-facts";
+import type { ConversationFocus } from "./conversation-context";
 
 /** Begrenset sjekk mot autoritative kilder før NOT_ON_SITE — ingen modell, ingen full manifest-skanning. */
 export function tryAuthoritativeGroundedAnswer(
   question: string,
-  lang: Lang
+  lang: Lang,
+  focus?: ConversationFocus
 ): { answer: string; sourceIds: string[] } | null {
   return (
-    tryGroundedAcademicFactsAnswer(question, lang) ??
+    tryGroundedAcademicFactsAnswer(question, lang, focus) ??
     tryGroundedEntityRelationshipAnswer(question, lang) ??
     tryGroundedGenerativeAiCourseLeadershipLinkAnswer(question, lang) ??
     tryGroundedEducationAnswer(question, lang) ??

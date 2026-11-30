@@ -24,12 +24,15 @@ import { tryGroundedFactualAnswer } from "./grounded-factual-answer";
 import { tryGroundedCareerAnswer } from "./grounded-career-answer";
 import {
   augmentQuestionForRetrieval,
+  conversationFocusToClient,
   resolveConversationFocus,
   sanitizeClientContext,
   sessionHintForModel,
   type AssistantClientContext,
   type ConversationFocus,
 } from "./conversation-context";
+import { inferTopicFocusFromQuestionAndSources } from "./conversation-topic";
+import { isAcademicGradeOrGpaQuestion } from "./grounded-academic-facts";
 import {
   deriveFocusForResponse,
   tryGroundedEmployerContextAnswer,
@@ -125,9 +128,19 @@ function attachConversationFocus(
   clientCtx?: AssistantClientContext,
   explicitFocus?: ConversationFocus
 ): AssistantResponseBody {
-  const focus = explicitFocus ?? deriveFocusForResponse(question, clientCtx);
-  if (!focus?.employerKey) return body;
-  return { ...body, conversationFocus: { employerKey: focus.employerKey } };
+  let focus = explicitFocus ?? deriveFocusForResponse(question, clientCtx);
+  if (body.category === "ANSWER") {
+    const inferred = inferTopicFocusFromQuestionAndSources(question, body.sourceIds);
+    if (inferred) {
+      focus = { ...(focus ?? {}), topicKey: focus?.topicKey ?? inferred };
+    }
+    if (isAcademicGradeOrGpaQuestion(question, focus)) {
+      focus = { ...(focus ?? {}), topicKey: "education" };
+    }
+  }
+  const clientFocus = conversationFocusToClient(focus ?? {});
+  if (!clientFocus) return body;
+  return { ...body, conversationFocus: clientFocus };
 }
 
 function loadSourceContexts(sourceIds: string[], lang: Lang): SourceContext[] {
@@ -280,7 +293,7 @@ export async function runAssistantQuery(
     );
   }
 
-  const authoritativeEarly = tryAuthoritativeGroundedAnswer(question, lang);
+  const authoritativeEarly = tryAuthoritativeGroundedAnswer(question, lang, conversationFocus);
   if (authoritativeEarly) {
     return attachConversationFocus(
       buildResponse("ANSWER", authoritativeEarly.answer, lang, authoritativeEarly.sourceIds.slice(0, 3)),
@@ -353,7 +366,7 @@ export async function runAssistantQuery(
     if (nav) return attachConversationFocus(nav, question, clientCtx);
   }
   if (substantive.length === 0) {
-    const authoritativeFallback = tryAuthoritativeGroundedAnswer(question, lang);
+    const authoritativeFallback = tryAuthoritativeGroundedAnswer(question, lang, conversationFocus);
     if (authoritativeFallback) {
       return attachConversationFocus(
         buildResponse("ANSWER", authoritativeFallback.answer, lang, authoritativeFallback.sourceIds.slice(0, 3)),
@@ -383,7 +396,7 @@ export async function runAssistantQuery(
   }
 
   if (shouldAnswerConservatively(question)) {
-    const authoritativeLate = tryAuthoritativeGroundedAnswer(question, lang);
+    const authoritativeLate = tryAuthoritativeGroundedAnswer(question, lang, conversationFocus);
     if (authoritativeLate) {
       return attachConversationFocus(
         buildResponse("ANSWER", authoritativeLate.answer, lang, authoritativeLate.sourceIds.slice(0, 3)),
@@ -508,7 +521,7 @@ export async function runAssistantQuery(
   const payload: ModelReplyPayload = validated.payload;
   if (payload.category !== "ANSWER") {
     if (payload.category === "NOT_ON_SITE") {
-      const authoritativeModelFallback = tryAuthoritativeGroundedAnswer(question, lang);
+      const authoritativeModelFallback = tryAuthoritativeGroundedAnswer(question, lang, conversationFocus);
       if (authoritativeModelFallback) {
         return attachConversationFocus(
           buildResponse(

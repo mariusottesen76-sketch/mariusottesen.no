@@ -1,5 +1,13 @@
 import type { Lang } from "../../LanguageContext";
 import { getCareerPositions } from "../../data/career-facts";
+import {
+  detectTopicKeyInText,
+  isExplicitTopicReset,
+  isTopicFollowUpQuestion,
+  topicSessionHint,
+  type TopicFocusKey,
+  TOPIC_FOCUS_KEYS,
+} from "./conversation-topic";
 
 /** Allowlisted keys — must match career-facts employers. */
 export const EMPLOYER_FOCUS_KEYS = [
@@ -19,13 +27,15 @@ export type EmployerFocusKey = (typeof EMPLOYER_FOCUS_KEYS)[number];
 
 export type AssistantClientContext = {
   employerKey?: string;
+  topicKey?: string;
 };
 
 export type ConversationFocus = {
   employerKey?: EmployerFocusKey;
+  topicKey?: TopicFocusKey;
 };
 
-const MAX_CLIENT_CONTEXT_JSON_CHARS = 120;
+const MAX_CLIENT_CONTEXT_JSON_CHARS = 160;
 
 const EMPLOYER_PATTERNS: { key: EmployerFocusKey; pattern: RegExp }[] = [
   { key: "franzefoss", pattern: /\bfranzefoss\b/i },
@@ -64,22 +74,35 @@ export function isFollowUpRequiringEmployerContext(question: string): boolean {
 
 export function isConversationTopicReset(question: string): boolean {
   return (
-    /\b(kontakt|contact\s+form|pizza|været|weather|navigasjon|navigation)\b/i.test(question) &&
-    !detectEmployerKeyInText(question)
+    /\b(kontakt\w*|contact\s+form|pizza|været|weather|navigasjon|navigation)\b/i.test(question) &&
+    !detectEmployerKeyInText(question) &&
+    !detectTopicKeyInText(question)
   );
 }
 
-export function sanitizeClientContext(
-  raw: unknown
-): AssistantClientContext | undefined {
+export function sanitizeClientContext(raw: unknown): AssistantClientContext | undefined {
   if (!raw || typeof raw !== "object") return undefined;
-  const employerKey = "employerKey" in raw ? String((raw as AssistantClientContext).employerKey ?? "") : "";
-  const trimmed = employerKey.trim().slice(0, 32);
-  if (!trimmed) return undefined;
-  if (!EMPLOYER_FOCUS_KEYS.includes(trimmed as EmployerFocusKey)) return undefined;
-  const blob = JSON.stringify({ employerKey: trimmed });
+  const obj = raw as AssistantClientContext;
+  const out: AssistantClientContext = {};
+
+  if ("employerKey" in obj) {
+    const trimmed = String(obj.employerKey ?? "").trim().slice(0, 32);
+    if (trimmed && EMPLOYER_FOCUS_KEYS.includes(trimmed as EmployerFocusKey)) {
+      out.employerKey = trimmed;
+    }
+  }
+
+  if ("topicKey" in obj) {
+    const trimmed = String(obj.topicKey ?? "").trim().slice(0, 24);
+    if (trimmed && TOPIC_FOCUS_KEYS.includes(trimmed as TopicFocusKey)) {
+      out.topicKey = trimmed;
+    }
+  }
+
+  if (!out.employerKey && !out.topicKey) return undefined;
+  const blob = JSON.stringify(out);
   if (blob.length > MAX_CLIENT_CONTEXT_JSON_CHARS) return undefined;
-  return { employerKey: trimmed };
+  return out;
 }
 
 export function resolveConversationFocus(
@@ -88,28 +111,48 @@ export function resolveConversationFocus(
 ): ConversationFocus | undefined {
   if (isConversationTopicReset(question)) return undefined;
 
-  const explicit = detectEmployerKeyInText(question);
-  if (explicit) return { employerKey: explicit };
+  const explicitEmployer = detectEmployerKeyInText(question);
+  const explicitTopic = detectTopicKeyInText(question);
+
+  if (explicitEmployer && explicitTopic) {
+    return { employerKey: explicitEmployer, topicKey: explicitTopic };
+  }
+  if (explicitEmployer) return { employerKey: explicitEmployer };
+  if (explicitTopic) return { topicKey: explicitTopic };
 
   if (isEmployerSwitchPhrase(question)) {
     const switched = detectEmployerKeyInText(question.replace(/\b(hva\s+med|what\s+about|og\s+i|og\s+hos)\b/gi, ""));
     if (switched) return { employerKey: switched };
   }
 
-  const clientKey = client?.employerKey;
-  if (clientKey && EMPLOYER_FOCUS_KEYS.includes(clientKey as EmployerFocusKey)) {
+  const clientEmployer = client?.employerKey;
+  if (clientEmployer && EMPLOYER_FOCUS_KEYS.includes(clientEmployer as EmployerFocusKey)) {
     if (isFollowUpRequiringEmployerContext(question) || isEmployerSwitchPhrase(question)) {
-      return { employerKey: clientKey as EmployerFocusKey };
+      return { employerKey: clientEmployer as EmployerFocusKey };
     }
   }
 
-  return explicit ? { employerKey: explicit } : undefined;
+  const clientTopic = client?.topicKey;
+  if (clientTopic && TOPIC_FOCUS_KEYS.includes(clientTopic as TopicFocusKey)) {
+    const topicKey = clientTopic as TopicFocusKey;
+    if (
+      !isConversationTopicReset(question) &&
+      !isExplicitTopicReset(question) &&
+      isTopicFollowUpQuestion(question, topicKey)
+    ) {
+      return {
+        topicKey,
+        ...(clientEmployer && EMPLOYER_FOCUS_KEYS.includes(clientEmployer as EmployerFocusKey)
+          ? { employerKey: clientEmployer as EmployerFocusKey }
+          : {}),
+      };
+    }
+  }
+
+  return undefined;
 }
 
-function positionMatchesKey(
-  employer: string,
-  key: EmployerFocusKey
-): boolean {
+function positionMatchesKey(employer: string, key: EmployerFocusKey): boolean {
   const e = employer.toLowerCase();
   switch (key) {
     case "franzefoss":
@@ -153,22 +196,53 @@ export function augmentQuestionForRetrieval(
   lang: Lang,
   maxChars: number
 ): string {
-  if (!focus?.employerKey) return question;
-  const name = employerDisplayName(focus.employerKey, lang);
-  const hint =
-    lang === "no"
-      ? `${question}\n(Fokus: ${name})`
-      : `${question}\n(Focus: ${name})`;
+  if (!focus) return question;
+  const parts: string[] = [question];
+  if (focus.employerKey) {
+    const name = employerDisplayName(focus.employerKey, lang);
+    parts.push(lang === "no" ? `(Fokus arbeidsgiver: ${name})` : `(Employer focus: ${name})`);
+  }
+  if (focus.topicKey) {
+    const topicHints: Record<TopicFocusKey, Record<Lang, string>> = {
+      education: { no: "utdanning og karakterer", en: "education and grades" },
+      competence: { no: "kjernekompetanse", en: "core competencies" },
+      career: { no: "arbeidserfaring", en: "work experience" },
+      results: { no: "resultater", en: "results" },
+      moc: { no: "Marius Ottesen Consulting", en: "Marius Ottesen Consulting" },
+      row: { no: "Row Solutions", en: "Row Solutions" },
+      ai_projects: { no: "AI-prosjekter", en: "AI projects" },
+    };
+    parts.push(
+      lang === "no"
+        ? `(Kontekst: ${topicHints[focus.topicKey][lang]})`
+        : `(Context: ${topicHints[focus.topicKey][lang]})`
+    );
+  }
+  const hint = parts.join("\n");
   return hint.length <= maxChars ? hint : question;
 }
 
-export function sessionHintForModel(
-  focus: ConversationFocus | undefined,
-  lang: Lang
-): string | undefined {
-  if (!focus?.employerKey) return undefined;
-  const name = employerDisplayName(focus.employerKey, lang);
-  return lang === "no"
-    ? `Brukeren fortsetter om arbeidsgiveren ${name}. Svar om denne sammenhengen dersom spørsmålet er kort eller bruker pronomen.`
-    : `The user continues about employer ${name}. Answer in that context when the question is short or uses pronouns.`;
+export function sessionHintForModel(focus: ConversationFocus | undefined, lang: Lang): string | undefined {
+  if (!focus) return undefined;
+  const hints: string[] = [];
+  if (focus.employerKey) {
+    const name = employerDisplayName(focus.employerKey, lang);
+    hints.push(
+      lang === "no"
+        ? `Brukeren fortsetter om arbeidsgiveren ${name}. Svar om denne sammenhengen dersom spørsmålet er kort eller bruker pronomen.`
+        : `The user continues about employer ${name}. Answer in that context when the question is short or uses pronouns.`
+    );
+  }
+  if (focus.topicKey) {
+    hints.push(topicSessionHint(focus.topicKey, lang));
+  }
+  return hints.length ? hints.join(" ") : undefined;
+}
+
+export function conversationFocusToClient(focus: ConversationFocus): AssistantClientContext | undefined {
+  if (!focus.employerKey && !focus.topicKey) return undefined;
+  const out: AssistantClientContext = {};
+  if (focus.employerKey) out.employerKey = focus.employerKey;
+  if (focus.topicKey) out.topicKey = focus.topicKey;
+  return out;
 }

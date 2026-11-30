@@ -1,6 +1,8 @@
 import type { Lang } from "../../LanguageContext";
 import { getCvFakta, CV_BI_TOTAL_DOCUMENTED_CREDITS } from "../../data/cv-fakta";
 import { normalizeExcerptForAssistant } from "./excerpt-voice";
+import type { ConversationFocus } from "./conversation-context";
+import { isTopicFollowUpQuestion } from "./conversation-topic";
 
 function tabCv(lang: Lang): string {
   return lang === "no" ? "tab:cv:no" : "tab:cv:en";
@@ -30,15 +32,54 @@ function collectCourseGrades() {
   return grades;
 }
 
-export function isAcademicGradeOrGpaQuestion(question: string): boolean {
+const MARIUS_OR_PRONOUN = /\b(marius|ottesen|han|hans|honom|he|his)\b/i;
+
+/** Korte fakta om karakterer/utdanning — også uten ordet «karakter». */
+export function isAcademicGradeOrGpaQuestion(
+  question: string,
+  focus?: ConversationFocus
+): boolean {
   const q = question.trim();
   if (!q) return false;
   if (/\b(undervis\w*|teach\w*|lectur)/i.test(q)) return false;
-  return (
+
+  if (
+    focus?.topicKey === "education" &&
+    isTopicFollowUpQuestion(q, "education")
+  ) {
+    return true;
+  }
+
+  if (/\b(ikke\s+dokumentert|not\s+documented|stemmer\s+det|is\s+that\s+true|sa\s+du\s+tidligere|you\s+said\s+earlier)\b/i.test(q)) {
+    return /\b(karakter|grade|gpa|utdanning|education|studiepoeng)/i.test(q) || focus?.topicKey === "education";
+  }
+
+  if (
     /\b(karakter\w*|grade\w*|gpa|studiepoeng|credit\w*|a[\s-]?er|how\s+many\s+a'?s?)\b/i.test(q) ||
     /\b(masterkurs|fag\s+på\s+bi|courses?\s+at\s+bi)\b/i.test(q) ||
-    /\b(ikke\s+dokumentert|not\s+documented|stemmer\s+det|is\s+that\s+true|sa\s+du\s+tidligere|you\s+said\s+earlier)\b/i.test(q)
-  );
+    /\b(how\s+many|hvor\s+mange).*\b(credit\w*|studiepoeng)\b/i.test(q) ||
+    /\b(bi\s+)?credits?\b/i.test(q)
+  ) {
+    return true;
+  }
+
+  if (
+    /\b(fått\s+a|(?:got|get)\s+(an?\s+)?a\b|har\s+(marius|han|he)\s+fått\s+a|has\s+he\s+got\s+an?\s+a)/i.test(
+      q
+    )
+  ) {
+    return true;
+  }
+
+  if (MARIUS_OR_PRONOUN.test(q) && /\b(har\s+(fått|got)|fikk|studerte|utdanning|education)\b/i.test(q)) {
+    return /\b(a\b|b\b|karakter|grade|gpa|fag|course|studiepoeng)/i.test(q);
+  }
+
+  if (/^\s*(i\s+)?hvilke\s+fag\b/i.test(q) || /^\s*which\s+(courses?|subjects?)\b/i.test(q)) {
+    return true;
+  }
+
+  return false;
 }
 
 export function isAcademicFactCorrectionQuestion(question: string): boolean {
@@ -52,9 +93,10 @@ export function isAcademicFactCorrectionQuestion(question: string): boolean {
 /** Deterministisk svar fra cv-fakta — unngår at modellen benekter dokumenterte karakterer. */
 export function tryGroundedAcademicFactsAnswer(
   question: string,
-  lang: Lang
+  lang: Lang,
+  focus?: ConversationFocus
 ): { answer: string; sourceIds: string[] } | null {
-  if (!isAcademicGradeOrGpaQuestion(question)) return null;
+  if (!isAcademicGradeOrGpaQuestion(question, focus)) return null;
 
   const courses = collectCourseGrades();
   const gradeA = courses.filter((c) => c.grade === "A");
@@ -78,6 +120,21 @@ export function tryGroundedAcademicFactsAnswer(
     return { answer: say(text, lang), sourceIds: sources };
   }
 
+  const followUpSubjects =
+    /^\s*(i\s+)?hvilke\s+fag\b/i.test(question) ||
+    /^\s*which\s+(courses?|subjects?)\b/i.test(question) ||
+    (focus?.topicKey === "education" &&
+      isTopicFollowUpQuestion(question, "education") &&
+      /\b(fag|kurs|course|subject)\b/i.test(question));
+
+  if (followUpSubjects) {
+    const text =
+      lang === "no"
+        ? `Dokumenterte fag/kurs med karakter (godkjent CV): ${gradeListNo}. ${gpaNote}`
+        : `Documented courses/subjects with grades (approved CV): ${gradeListEn}. ${gpaNote}`;
+    return { answer: say(text, lang), sourceIds: sources };
+  }
+
   if (/\b(hvor\s+mange\s+a|how\s+many\s+a)\b/i.test(question)) {
     const text =
       lang === "no"
@@ -91,7 +148,11 @@ export function tryGroundedAcademicFactsAnswer(
     return { answer: say(text, lang), sourceIds: sources };
   }
 
-  if (/\b(har\s+han\s+fått\s+a|fått\s+a|got\s+(an?\s+)?a\b)/i.test(question)) {
+  if (
+    /\b(har\s+(marius|han|he)\s+fått\s+a|fått\s+a|(?:got|get)\s+(an?\s+)?a\b|has\s+he\s+got\s+an?\s+a|did\s+he\s+get\s+an?\s+a)/i.test(
+      question
+    )
+  ) {
     const text =
       lang === "no"
         ? `Ja — dokumenterte A-karakterer på BI-masterkurs: ${gradeA.map((g) => g.label).join(", ")}. ${gpaNote}`
@@ -99,7 +160,11 @@ export function tryGroundedAcademicFactsAnswer(
     return { answer: say(text, lang), sourceIds: sources };
   }
 
-  if (/\b(masterkurs|fag\s+på\s+bi|courses?\s+at\s+bi|studiepoeng)\b/i.test(question)) {
+  if (
+    /\b(masterkurs|fag\s+på\s+bi|courses?\s+at\s+bi|studiepoeng)\b/i.test(question) ||
+    /\b(bi\s+)?credits?\b/i.test(question) ||
+    /\b(how\s+many|hvor\s+mange).*\b(credit\w*|studiepoeng)\b/i.test(question)
+  ) {
     const text =
       lang === "no"
         ? `BI (dokumentert CV): Generative AI for Business (15 sp, A, 2026); Executive Master of Management 90 sp (2011–2015) med fordypningskurs Strategisk Ledelse (30 sp, A), PR Ledelse og Strategisk Kommunikasjon (30 sp, A) og Kommunikasjon i Organisasjoner (30 sp, B) — kursene inngår i EMM. Samlet ${CV_BI_TOTAL_DOCUMENTED_CREDITS} BI-sp.`

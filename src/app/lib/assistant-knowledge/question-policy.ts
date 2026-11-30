@@ -43,7 +43,7 @@ const OFF_TOPIC_PATTERNS: RegExp[] = [
 ];
 
 const IN_SCOPE_HINT =
-  /\b(marius|ottesen|consulting|moc|norengros|franzefoss|verdiskiftet|faginnlegg|prosjekt|cv|erfaring|resultat|consulting|ai[-\s]?prosjekt|leder|rekrutt|bok|article|flowsignal|flowsigan)\b/i;
+  /\b(marius|ottesen|consulting|moc|norengros|franzefoss|verdiskiftet|faginnlegg|prosjekt|cv|erfaring|resultat|consulting|ai[-\s]?prosjekt|leder|rekrutt|bok|article|flowsignal|flowsigan|karakter\w*|grades?|gpa|studiepoeng|credits?|fått\s+a)\b/i;
 
 const NOT_ON_SITE_PATTERNS: RegExp[] = [
   /\b(tilgjengelig|available|oppsigelsestid|notice\s+period)\b.*\b(neste\s+måned|next\s+month|nå|now|immediately)\b/i,

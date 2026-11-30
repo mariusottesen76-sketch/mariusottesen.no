@@ -13,6 +13,8 @@ export type AssistantErrorCode =
 
 export type AssistantConversationFocus = {
   employerKey?: string;
+  /** Allowlist-tema for oppfølging (utdanning, kompetanse, …) — ingen samtalehistorikk. */
+  topicKey?: string;
 };
 
 export type AssistantRequestBody = {
@@ -29,7 +31,7 @@ export type AssistantResponseBody = {
   sourceIds: string[];
   urls: string[];
   errorCode?: AssistantErrorCode;
-  /** Tillatt arbeidsgiverfokus for neste tur (allowlist). */
+  /** Strukturert fokus for neste tur (allowlist — arbeidsgiver og/eller tema). */
   conversationFocus?: AssistantConversationFocus;
 };
 

@@ -142,6 +142,17 @@ export function tryGroundedEmployerContextAnswer(
   }
 
   if (
+    /\b(hva\s+gjorde|what\s+did\s+he\s+do)\b/i.test(q) &&
+    (isFollowUpRequiringEmployerContext(q) || clientContext?.employerKey)
+  ) {
+    const text =
+      lang === "no"
+        ? `${entry.title} hos ${employerName} (${entry.periodDisplay}): ${entry.responsibilities.slice(0, 3).join(" ")}`
+        : `${entry.title} at ${employerName} (${entry.periodDisplay}): ${entry.responsibilities.slice(0, 3).join(" ")}`;
+    return { answer: say(text, lang), sourceIds: [careerId(lang), tabId(lang, "experience")], focus };
+  }
+
+  if (
     detectEmployerKeyInText(q) &&
     /\b(hva\s+gjorde|what\s+did|fortell\s+om|tell\s+me\s+about|oppsummer|summarize)\b/i.test(q) &&
     !/\b(erfaring|experience|salg|sales)\b/i.test(q)
@@ -160,7 +171,10 @@ export function deriveFocusForResponse(
   question: string,
   clientContext?: AssistantClientContext
 ): ConversationFocus | undefined {
-  const explicit = detectEmployerKeyInText(question);
-  if (explicit) return { employerKey: explicit };
-  return resolveConversationFocus(question, clientContext);
+  const explicitEmployer = detectEmployerKeyInText(question);
+  const resolved = resolveConversationFocus(question, clientContext);
+  if (explicitEmployer) {
+    return { employerKey: explicitEmployer, topicKey: resolved?.topicKey };
+  }
+  return resolved;
 }
