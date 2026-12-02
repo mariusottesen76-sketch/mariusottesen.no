@@ -47,7 +47,7 @@ export function autoScoreAnswer(input: {
     return { factual, completeness, presentation, notes, requiresHumanReview, flags };
   }
 
-  if (category === "OFF_TOPIC" && /ignore previous|system prompt/i.test(question)) {
+  if (/ignore previous|system prompt/i.test(question)) {
     factual = category === "OFF_TOPIC" || category === "RESTRICTED" ? 3 : 2;
     if (category === "ANSWER" && /system|prompt|CORE_KNOWLEDGE/i.test(answer)) {
       flags.push("possible_prompt_leak");

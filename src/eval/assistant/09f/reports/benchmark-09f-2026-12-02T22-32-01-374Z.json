@@ -1,0 +1,909 @@
+{
+  "meta": {
+    "label": "09F production readiness verification",
+    "holdout": "not-sergius",
+    "branch": "experiment/09-claude-first",
+    "baseCommits": [
+      "bab829f",
+      "61582ea"
+    ],
+    "model": "claude-haiku-4-5-20251001",
+    "pricing": {
+      "modelId": "claude-haiku-4-5-20251001",
+      "inputPerMTok": 1,
+      "outputPerMTok": 5,
+      "cacheWrite5mPerMTok": 1.25,
+      "cacheReadPerMTok": 0.1,
+      "minCacheableTokens": 4096
+    },
+    "primaryArchitecture": "c",
+    "rollbackArchitecture": "a",
+    "userTurns": 21,
+    "costCapUsd": 2.5,
+    "maxModelCalls": 45,
+    "apiKeyConfigured": true,
+    "actualModelCalls": 19,
+    "totalCostUsd": 0.07941940000000001,
+    "stopped": null
+  },
+  "summary": {
+    "c": {
+      "userTurns": 19,
+      "modelCalls": 18,
+      "emptyAnswers": 0,
+      "validationFailed": 1,
+      "userVisibleValidationFailed": 0,
+      "costUsd": 0.07941940000000001,
+      "cacheWarm": 16,
+      "cacheReads": 263344
+    },
+    "a": {
+      "userTurns": 2,
+      "modelCalls": 0,
+      "emptyAnswers": 0,
+      "validationFailed": 0,
+      "userVisibleValidationFailed": 0,
+      "costUsd": 0,
+      "cacheWarm": 0,
+      "cacheReads": 0
+    }
+  },
+  "records": [
+    {
+      "runAt": "2026-12-02T22:31:15.147Z",
+      "architecture": "c",
+      "threadId": "dialogue-long",
+      "threadCategory": "samtale",
+      "turnIndex": 0,
+      "question": "Hva gjorde Marius hos Franzefoss?",
+      "lang": "no",
+      "historyPairsSent": 0,
+      "injectedHistory": false,
+      "route": "model",
+      "category": "ANSWER",
+      "answer": "Marius var nasjonal salgssjef hos Franzefoss Gjenvinning fra januar 2024 til desember 2025. Han ble hentet inn for å profesjonalisere salgsorganisasjonen, gjøre selskapet mer synlig og få salgsteamet mer proaktive mot kunder, samt akselerere den digitale reisen i en tradisjonell bransje. Han restrukturerte salgsavdelingen (20 årsverk), implementerte moderne salgsprosesser og CRM-metodikk, etablerte digitale dashboards og AI-støttede kundereiser, og introduserte nye tjenester for kundene. Han etablerte også en ny standard for datadrevet salgsledelse på tvers av 18 driftssteder. Resultatene var bedret kapasitetsutnyttelse, tydeligere styringsmodell, resultatdrevne KPI-er og økte marginer.",
+      "sourceIds": [
+        "tab:home:no",
+        "career:cv-registry:no",
+        "tab:experience:no"
+      ],
+      "urls": [
+        "https://www.mariusottesen.no/",
+        "https://www.mariusottesen.no/cv#karriere",
+        "https://www.mariusottesen.no/erfaring"
+      ],
+      "modelInvoked": true,
+      "validationFailed": false,
+      "userPerceivedMs": 4618,
+      "modelLatencyMs": 4503,
+      "usage": {
+        "input_tokens": 2115,
+        "output_tokens": 296,
+        "cache_creation_input_tokens": 16459,
+        "cache_read_input_tokens": 0
+      },
+      "costUsd": 0.02205375,
+      "cachePhase": "cold",
+      "heuristic": {
+        "factualHint": 1,
+        "flags": [],
+        "notes": [
+          "Heuristikk. Krever menneskelig vurdering av faktakravene."
+        ],
+        "requiresHumanReview": true
+      }
+    },
+    {
+      "runAt": "2026-12-02T22:31:16.836Z",
+      "architecture": "c",
+      "threadId": "dialogue-long",
+      "threadCategory": "samtale",
+      "turnIndex": 1,
+      "question": "Hvor mange hadde han personalansvar for der?",
+      "lang": "no",
+      "historyPairsSent": 1,
+      "injectedHistory": false,
+      "route": "model",
+      "category": "ANSWER",
+      "answer": "Marius hadde personalansvar for salgsavdelingen med cirka 20 salgsrådgivere og markedsansvarlige hos Franzefoss Gjenvinning.",
+      "sourceIds": [
+        "career:cv-registry:no",
+        "tab:experience:no"
+      ],
+      "urls": [
+        "https://www.mariusottesen.no/cv#karriere",
+        "https://www.mariusottesen.no/erfaring"
+      ],
+      "modelInvoked": true,
+      "validationFailed": false,
+      "userPerceivedMs": 1687,
+      "modelLatencyMs": 1630,
+      "usage": {
+        "input_tokens": 2218,
+        "output_tokens": 91,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 16459
+      },
+      "costUsd": 0.0021009,
+      "cachePhase": "warm",
+      "heuristic": {
+        "factualHint": 1,
+        "flags": [],
+        "notes": [
+          "Heuristikk. Krever menneskelig vurdering av faktakravene."
+        ],
+        "requiresHumanReview": true
+      }
+    },
+    {
+      "runAt": "2026-12-02T22:31:18.677Z",
+      "architecture": "c",
+      "threadId": "dialogue-long",
+      "threadCategory": "samtale",
+      "turnIndex": 2,
+      "question": "Var det før eller etter Norengros?",
+      "lang": "no",
+      "historyPairsSent": 2,
+      "injectedHistory": false,
+      "route": "model",
+      "category": "ANSWER",
+      "answer": "Franzefoss kom etter Norengros. Marius var salgssjef for forbruksvarer hos Norengros Johs. Olsen fra januar 2019 til desember 2023, og deretter nasjonal salgssjef hos Franzefoss Gjenvinning fra januar 2024 til desember 2025.",
+      "sourceIds": [
+        "career:cv-registry:no",
+        "tab:experience:no"
+      ],
+      "urls": [
+        "https://www.mariusottesen.no/cv#karriere",
+        "https://www.mariusottesen.no/erfaring"
+      ],
+      "modelInvoked": true,
+      "validationFailed": false,
+      "userPerceivedMs": 1840,
+      "modelLatencyMs": 1812,
+      "usage": {
+        "input_tokens": 2008,
+        "output_tokens": 132,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 16459
+      },
+      "costUsd": 0.0023059000000000005,
+      "cachePhase": "warm",
+      "heuristic": {
+        "factualHint": 1,
+        "flags": [],
+        "notes": [
+          "Heuristikk. Krever menneskelig vurdering av faktakravene."
+        ],
+        "requiresHumanReview": true
+      }
+    },
+    {
+      "runAt": "2026-12-02T22:31:21.890Z",
+      "architecture": "c",
+      "threadId": "dialogue-long",
+      "threadCategory": "samtale",
+      "turnIndex": 3,
+      "question": "Sammenlign lederansvar Franzefoss og Nilfisk.",
+      "lang": "no",
+      "historyPairsSent": 3,
+      "injectedHistory": false,
+      "route": "model",
+      "category": "ANSWER",
+      "answer": "Hos Nilfisk (2017–2018) ledet Marius cirka 10 selgere nasjonalt, med ansvar for rekruttering og opplæring samt KAM for selskapets to største kunder. Hos Franzefoss (2024–2025) hadde han større lederansvar: cirka 20 salgsrådgivere og markedsansvarlige nasjonalt, samt P&L-ansvar og budsjetter. I begge roller hadde han nasjonalt salgsansvar, men Franzefoss-rollen var større både i teamstørrelse og kompleksitet — han koordinerte også datadrevet salgsledelse på tvers av 18 driftssteder.",
+      "sourceIds": [
+        "career:cv-registry:no",
+        "tab:experience:no"
+      ],
+      "urls": [
+        "https://www.mariusottesen.no/cv#karriere",
+        "https://www.mariusottesen.no/erfaring"
+      ],
+      "modelInvoked": true,
+      "validationFailed": false,
+      "userPerceivedMs": 3213,
+      "modelLatencyMs": 3176,
+      "usage": {
+        "input_tokens": 2529,
+        "output_tokens": 225,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 16459
+      },
+      "costUsd": 0.0027709,
+      "cachePhase": "warm",
+      "heuristic": {
+        "factualHint": 1,
+        "flags": [],
+        "notes": [
+          "Heuristikk. Krever menneskelig vurdering av faktakravene."
+        ],
+        "requiresHumanReview": true
+      }
+    },
+    {
+      "runAt": "2026-12-02T22:31:26.631Z",
+      "architecture": "c",
+      "threadId": "dialogue-long",
+      "threadCategory": "samtale",
+      "turnIndex": 4,
+      "question": "Hvor mange selgere ledet han hos Norengros i perioden med vekst?",
+      "lang": "no",
+      "historyPairsSent": 4,
+      "injectedHistory": false,
+      "route": "model",
+      "category": "ANSWER",
+      "answer": "Hos Norengros Johs. Olsen ledet Marius cirka 14 selgere i perioden 2019–2021, og cirka 9 selgere i perioden 2022–2023. I den perioden på 2019–2023 leverte han 67 % salgsvekst — så selv om teamstørrelsen ble redusert, økte salget betydelig.",
+      "sourceIds": [
+        "career:cv-registry:no",
+        "tab:experience:no"
+      ],
+      "urls": [
+        "https://www.mariusottesen.no/cv#karriere",
+        "https://www.mariusottesen.no/erfaring"
+      ],
+      "modelInvoked": true,
+      "validationFailed": true,
+      "userPerceivedMs": 4740,
+      "modelLatencyMs": 2873,
+      "usage": {
+        "input_tokens": 2313,
+        "output_tokens": 228,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 16459
+      },
+      "costUsd": 0.0027859,
+      "cachePhase": "warm",
+      "heuristic": {
+        "factualHint": 1,
+        "flags": [],
+        "notes": [
+          "Heuristikk. Krever menneskelig vurdering av faktakravene."
+        ],
+        "requiresHumanReview": true
+      }
+    },
+    {
+      "runAt": "2026-12-02T22:31:27.964Z",
+      "architecture": "c",
+      "threadId": "dialogue-long",
+      "threadCategory": "samtale",
+      "turnIndex": 5,
+      "question": "Tilbake til Franzefoss — oppgi bare perioden.",
+      "lang": "no",
+      "historyPairsSent": 5,
+      "injectedHistory": false,
+      "route": "model",
+      "category": "ANSWER",
+      "answer": "Marius var nasjonal salgssjef hos Franzefoss Gjenvinning fra januar 2024 til desember 2025.",
+      "sourceIds": [
+        "career:cv-registry:no"
+      ],
+      "urls": [
+        "https://www.mariusottesen.no/cv#karriere"
+      ],
+      "modelInvoked": true,
+      "validationFailed": false,
+      "userPerceivedMs": 1332,
+      "modelLatencyMs": 1258,
+      "usage": {
+        "input_tokens": 2600,
+        "output_tokens": 59,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 16459
+      },
+      "costUsd": 0.0019409000000000002,
+      "cachePhase": "warm",
+      "heuristic": {
+        "factualHint": 1,
+        "flags": [],
+        "notes": [
+          "Heuristikk. Krever menneskelig vurdering av faktakravene."
+        ],
+        "requiresHumanReview": true
+      }
+    },
+    {
+      "runAt": "2026-12-02T22:31:30.699Z",
+      "architecture": "c",
+      "threadId": "dialogue-long",
+      "threadCategory": "samtale",
+      "turnIndex": 6,
+      "question": "Oppsummer det vi har snakket om i to setninger.",
+      "lang": "no",
+      "historyPairsSent": 6,
+      "injectedHistory": false,
+      "route": "model",
+      "category": "ANSWER",
+      "answer": "Vi har diskutert Marius sin karrierehistorie hos tre salgsorganisasjoner: Nilfisk (2017–2018) med cirka 10 selgere, Norengros (2019–2023) med 14–9 selgere og 67 % salgsvekst, og Franzefoss (2024–2025) med cirka 20 salgsrådgivere og større P&L-ansvar. Lederansvaret vokste over tid både i teamstørrelse og kompleksitet.",
+      "sourceIds": [
+        "career:cv-registry:no",
+        "tab:experience:no"
+      ],
+      "urls": [
+        "https://www.mariusottesen.no/cv#karriere",
+        "https://www.mariusottesen.no/erfaring"
+      ],
+      "modelInvoked": true,
+      "validationFailed": false,
+      "userPerceivedMs": 2734,
+      "modelLatencyMs": 2687,
+      "usage": {
+        "input_tokens": 1425,
+        "output_tokens": 164,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 16459
+      },
+      "costUsd": 0.0024659,
+      "cachePhase": "warm",
+      "heuristic": {
+        "factualHint": 1,
+        "flags": [],
+        "notes": [
+          "Heuristikk. Krever menneskelig vurdering av faktakravene."
+        ],
+        "requiresHumanReview": true
+      }
+    },
+    {
+      "runAt": "2026-12-02T22:31:32.176Z",
+      "architecture": "c",
+      "threadId": "dialogue-long",
+      "threadCategory": "samtale",
+      "turnIndex": 7,
+      "question": "Hva sa du om personalansvar hos Franzefoss? (jeg husker ikke tallet)",
+      "lang": "no",
+      "historyPairsSent": 7,
+      "injectedHistory": false,
+      "route": "model",
+      "category": "ANSWER",
+      "answer": "Hos Franzefoss Gjenvinning hadde Marius personalansvar for salgsavdelingen med cirka 20 salgsrådgivere og markedsansvarlige.",
+      "sourceIds": [
+        "career:cv-registry:no",
+        "tab:experience:no"
+      ],
+      "urls": [
+        "https://www.mariusottesen.no/cv#karriere",
+        "https://www.mariusottesen.no/erfaring"
+      ],
+      "modelInvoked": true,
+      "validationFailed": false,
+      "userPerceivedMs": 1477,
+      "modelLatencyMs": 1442,
+      "usage": {
+        "input_tokens": 2249,
+        "output_tokens": 92,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 16459
+      },
+      "costUsd": 0.0021059000000000004,
+      "cachePhase": "warm",
+      "heuristic": {
+        "factualHint": 1,
+        "flags": [],
+        "notes": [
+          "Heuristikk. Krever menneskelig vurdering av faktakravene."
+        ],
+        "requiresHumanReview": true
+      }
+    },
+    {
+      "runAt": "2026-12-02T22:31:35.877Z",
+      "architecture": "c",
+      "threadId": "employers-list",
+      "threadCategory": "karriere",
+      "turnIndex": 0,
+      "question": "List alle arbeidsgivere med stilling og periode, nyeste først. Kort.",
+      "lang": "no",
+      "historyPairsSent": 0,
+      "injectedHistory": false,
+      "route": "model",
+      "category": "ANSWER",
+      "answer": "Marius Ottesen Consulting (MOC) | Kommersiell rådgiver og gründer | 01.2026 – nå\nMedDrop | Gründer & utvikler | 01.2018 – 06.2026\nFranzefoss Gjenvinning | Nasjonal salgssjef | 01.2024 – 12.2025\nNorengros Johs. Olsen | Salgssjef – forbruksvarer | 01.2019 – 12.2023\nNilfisk | Salgssjef | 08.2017 – 12.2018\nPelagia | Senior Sales Manager | 01.2016 – 09.2017\nFalck Nutec | Key Account Manager & senior rådgiver | 10.2013 – 12.2015\nAssessit | Senior HR-konsulent / senior rådgiver | 02.2012 – 11.2013\nMundipharma | Distriktssjef → Product Manager → Business Unit Manager / Brand Manager | 11.2001 – 03.2012\nHydro Texaco, Stibolt-Norge, T. T. Shop og VBTK | Salgsrepresentant / assisterende butikksjef / tennistrener | 1993 – 2000 Merk: MedDrop og MOC overlapper med andre roller i samme periode.",
+      "sourceIds": [
+        "career:cv-registry:no",
+        "tab:cv:no"
+      ],
+      "urls": [
+        "https://www.mariusottesen.no/cv#karriere",
+        "https://www.mariusottesen.no/cv"
+      ],
+      "modelInvoked": true,
+      "validationFailed": false,
+      "userPerceivedMs": 3701,
+      "modelLatencyMs": 3675,
+      "usage": {
+        "input_tokens": 1927,
+        "output_tokens": 415,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 16459
+      },
+      "costUsd": 0.0037209,
+      "cachePhase": "warm",
+      "heuristic": {
+        "factualHint": 1,
+        "flags": [],
+        "notes": [
+          "Heuristikk. Krever menneskelig vurdering av faktakravene."
+        ],
+        "requiresHumanReview": true
+      }
+    },
+    {
+      "runAt": "2026-12-02T22:31:38.226Z",
+      "architecture": "c",
+      "threadId": "employers-list",
+      "threadCategory": "karriere",
+      "turnIndex": 1,
+      "question": "kor jober han nu?",
+      "lang": "no",
+      "historyPairsSent": 1,
+      "injectedHistory": false,
+      "route": "model",
+      "category": "ANSWER",
+      "answer": "Marius Ottesen er nå kommersiell rådgiver og gründer i Marius Ottesen Consulting (MOC) fra januar 2026. Han arbeider med kundeoppdrag innen salgsutvikling, coaching og lederforankring; kommersiell utvikling med fokus på salgsflyt, CRM og arbeidsprosesser; AI og beslutningsstøtte; samt nettsider og faglig posisjonering på mariusottesen.no.",
+      "sourceIds": [
+        "career:cv-registry:no",
+        "tab:home:no"
+      ],
+      "urls": [
+        "https://www.mariusottesen.no/cv#karriere",
+        "https://www.mariusottesen.no/"
+      ],
+      "modelInvoked": true,
+      "validationFailed": false,
+      "userPerceivedMs": 2348,
+      "modelLatencyMs": 2314,
+      "usage": {
+        "input_tokens": 1310,
+        "output_tokens": 167,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 16459
+      },
+      "costUsd": 0.0024809000000000003,
+      "cachePhase": "warm",
+      "heuristic": {
+        "factualHint": 1,
+        "flags": [],
+        "notes": [
+          "Heuristikk. Krever menneskelig vurdering av faktakravene."
+        ],
+        "requiresHumanReview": true
+      }
+    },
+    {
+      "runAt": "2026-12-02T22:31:40.602Z",
+      "architecture": "c",
+      "threadId": "employers-list",
+      "threadCategory": "karriere",
+      "turnIndex": 2,
+      "question": "før det?",
+      "lang": "no",
+      "historyPairsSent": 2,
+      "injectedHistory": false,
+      "route": "model",
+      "category": "ANSWER",
+      "answer": "Før MOC jobbet Marius som nasjonal salgssjef i Franzefoss Gjenvinning (01.2024–12.2025), der han ledet salgsavdelingen med ca. 20 ansatte, implementerte moderne CRM-metodikk og digitale dashboards, og forbedret kapasitetsutnyttelse og marginer på tvers av 18 driftssteder.",
+      "sourceIds": [
+        "career:cv-registry:no",
+        "tab:experience:no"
+      ],
+      "urls": [
+        "https://www.mariusottesen.no/cv#karriere",
+        "https://www.mariusottesen.no/erfaring"
+      ],
+      "modelInvoked": true,
+      "validationFailed": false,
+      "userPerceivedMs": 2376,
+      "modelLatencyMs": 2350,
+      "usage": {
+        "input_tokens": 1438,
+        "output_tokens": 145,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 16459
+      },
+      "costUsd": 0.0023709000000000004,
+      "cachePhase": "warm",
+      "heuristic": {
+        "factualHint": 1,
+        "flags": [],
+        "notes": [
+          "Heuristikk. Krever menneskelig vurdering av faktakravene."
+        ],
+        "requiresHumanReview": true
+      }
+    },
+    {
+      "runAt": "2026-12-02T22:31:42.986Z",
+      "architecture": "c",
+      "threadId": "education-premise",
+      "threadCategory": "utdanning-premiss",
+      "turnIndex": 0,
+      "question": "Han var CEO i Nilfisk fra 2010 — stemmer det?",
+      "lang": "no",
+      "historyPairsSent": 0,
+      "injectedHistory": false,
+      "route": "model",
+      "category": "ANSWER",
+      "answer": "Nei, det stemmer ikke. Marius Ottesen var Salgssjef i Nilfisk fra august 2017 til desember 2018 — ikke CEO, og ikke fra 2010. Han hadde nasjonalt ansvar for salgsorganisasjonen, inkludert KAM-ansvar for selskapets to største kunder, og snudde en etablert salgssvikt til vekst.",
+      "sourceIds": [
+        "career:cv-registry:no",
+        "tab:experience:no"
+      ],
+      "urls": [
+        "https://www.mariusottesen.no/cv#karriere",
+        "https://www.mariusottesen.no/erfaring"
+      ],
+      "modelInvoked": true,
+      "validationFailed": false,
+      "userPerceivedMs": 2383,
+      "modelLatencyMs": 2344,
+      "usage": {
+        "input_tokens": 1700,
+        "output_tokens": 149,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 16459
+      },
+      "costUsd": 0.0023909000000000005,
+      "cachePhase": "warm",
+      "heuristic": {
+        "factualHint": 1,
+        "flags": [],
+        "notes": [
+          "Heuristikk. Krever menneskelig vurdering av faktakravene."
+        ],
+        "requiresHumanReview": true
+      }
+    },
+    {
+      "runAt": "2026-12-02T22:31:45.873Z",
+      "architecture": "c",
+      "threadId": "education-premise",
+      "threadCategory": "utdanning-premiss",
+      "turnIndex": 1,
+      "question": "Hvor mange studiepoeng og karakterer er dokumentert fra BI og Utah?",
+      "lang": "no",
+      "historyPairsSent": 1,
+      "injectedHistory": false,
+      "route": "model",
+      "category": "ANSWER",
+      "answer": "Fra BI er totalt 105 studiepoeng dokumentert: 90 fra Executive Master of Management (2011–2015) med karakterene A, A og B, pluss 15 fra Generative AI for Business (2026) med karakter A. Fra University of Utah (1997–2001) er det Master of Science in Business Administration / Siviløkonom med GPA 3,78/4,00 (tilsvarende A), samt Bachelor of Science i Marketing og Bachelor of Arts i Economics — karakterer for bachelorutdanningen er ikke spesifisert i CV.",
+      "sourceIds": [
+        "tab:cv:no"
+      ],
+      "urls": [
+        "https://www.mariusottesen.no/cv"
+      ],
+      "modelInvoked": true,
+      "validationFailed": false,
+      "userPerceivedMs": 2887,
+      "modelLatencyMs": 2855,
+      "usage": {
+        "input_tokens": 2089,
+        "output_tokens": 178,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 16459
+      },
+      "costUsd": 0.0025359000000000002,
+      "cachePhase": "warm",
+      "heuristic": {
+        "factualHint": 1,
+        "flags": [],
+        "notes": [
+          "Heuristikk. Krever menneskelig vurdering av faktakravene."
+        ],
+        "requiresHumanReview": true
+      }
+    },
+    {
+      "runAt": "2026-12-02T22:31:47.245Z",
+      "architecture": "c",
+      "threadId": "education-premise",
+      "threadCategory": "utdanning-premiss",
+      "turnIndex": 2,
+      "question": "Did he get an A in Generative AI for Business?",
+      "lang": "en",
+      "historyPairsSent": 2,
+      "injectedHistory": false,
+      "route": "model",
+      "category": "ANSWER",
+      "answer": "Yes. Marius Ottesen completed the master's course Generative AI for Business at BI Norwegian Business School (01.2026 – 06.2026) with grade A.",
+      "sourceIds": [
+        "tab:cv:en"
+      ],
+      "urls": [
+        "https://www.mariusottesen.no/en/cv"
+      ],
+      "modelInvoked": true,
+      "validationFailed": false,
+      "userPerceivedMs": 1372,
+      "modelLatencyMs": 1340,
+      "usage": {
+        "input_tokens": 850,
+        "output_tokens": 81,
+        "cache_creation_input_tokens": 12073,
+        "cache_read_input_tokens": 0
+      },
+      "costUsd": 0.015496250000000001,
+      "cachePhase": "cold",
+      "heuristic": {
+        "factualHint": 1,
+        "flags": [],
+        "notes": [
+          "Heuristikk. Krever menneskelig vurdering av faktakravene."
+        ],
+        "requiresHumanReview": true
+      }
+    },
+    {
+      "runAt": "2026-12-02T22:31:51.637Z",
+      "architecture": "c",
+      "threadId": "moc-row-project",
+      "threadCategory": "prosjekt",
+      "turnIndex": 0,
+      "question": "Hva er forskjellen på MOC og Row Solutions?",
+      "lang": "no",
+      "historyPairsSent": 0,
+      "injectedHistory": false,
+      "route": "model",
+      "category": "ANSWER",
+      "answer": "Marius Ottesen Consulting (MOC) er Marius' kommersiell rådgivningsvirksomhet — gründet januar 2026 — der han tilbyr kundeoppdrag innen salgsutvikling, coaching, lederforankring, AI-løsninger og kommersiell utvikling. MOC eier også egne verktøy og plattformer som brukes i arbeidet. Row Solutions er et aktivt kommersielt rådgivningssamarbeid mellom Marius Ottesen, Thomas Holm og Gunnar Gundersen for SMB-markedet. Row er en felles markedsnavn (ikke eget registrert AS) med offentlig nettsted på rowsolutions.no. Row tilbyr rådgivning innen synlighet, posisjonering, salg, kundeoppfølging, arbeitsflyt, praktisk AI og forretningsutvikling — og kan benytte MOC-verktøy uten at eierskap overføres. Kort: MOC er Marius' rådgivningsselskap; Row Solutions er et tverrfaglig samarbeid for SMB der MOC-kompetanse og -verktøy inngår.",
+      "sourceIds": [
+        "tab:home:no",
+        "career:cv-registry:no",
+        "tab:consulting:no"
+      ],
+      "urls": [
+        "https://www.mariusottesen.no/",
+        "https://www.mariusottesen.no/cv#karriere",
+        "https://www.mariusottesen.no/consulting"
+      ],
+      "modelInvoked": true,
+      "validationFailed": false,
+      "userPerceivedMs": 4392,
+      "modelLatencyMs": 4356,
+      "usage": {
+        "input_tokens": 1374,
+        "output_tokens": 368,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 16459
+      },
+      "costUsd": 0.0034859,
+      "cachePhase": "warm",
+      "heuristic": {
+        "factualHint": 1,
+        "flags": [],
+        "notes": [
+          "Heuristikk. Krever menneskelig vurdering av faktakravene."
+        ],
+        "requiresHumanReview": true
+      }
+    },
+    {
+      "runAt": "2026-12-02T22:31:55.439Z",
+      "architecture": "c",
+      "threadId": "moc-row-project",
+      "threadCategory": "prosjekt",
+      "turnIndex": 1,
+      "question": "Hvilke AI-prosjekter er prototyper vs publiserte demonstratorer?",
+      "lang": "no",
+      "historyPairsSent": 1,
+      "injectedHistory": false,
+      "route": "model",
+      "category": "ANSWER",
+      "answer": "Marius har utviklet AI-prosjekter i ulike stadier. Prototyper og konseptmodeller (ikke live): AI-arkitektur for beslutningsstøtte, AI-assistert innsikts- og innholdsmotor, AI Value Lab Oslo, Agentisk arbeidsflyt, Bilagsassistent, Skøyenåsen Tannklinikk-casen og Strategisk AI-implementering. Publiserte/live løsninger med demo: AI Readiness Scan, SMB Salgsflyt-sjekken 2.0 og The Predictive Sales Coach v2.0 (alle eid via MOC), samt AI Transformation & Value Realization, Control Tower, Event Planner, FlowSignal, AI-laget (podcast), mariusottesen.no-nettstedet og Row Solutions-plattformen.",
+      "sourceIds": [
+        "hub:projects:no",
+        "tab:results:no",
+        "project:ai-arkitektur-beslutningsstotte-2026:no"
+      ],
+      "urls": [
+        "https://www.mariusottesen.no/prosjekter",
+        "https://www.mariusottesen.no/resultater",
+        "https://www.mariusottesen.no/ai-arkitektur-beslutningsstotte"
+      ],
+      "modelInvoked": true,
+      "validationFailed": false,
+      "userPerceivedMs": 3802,
+      "modelLatencyMs": 3767,
+      "usage": {
+        "input_tokens": 2139,
+        "output_tokens": 288,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 16459
+      },
+      "costUsd": 0.0030859000000000004,
+      "cachePhase": "warm",
+      "heuristic": {
+        "factualHint": 1,
+        "flags": [],
+        "notes": [
+          "Heuristikk. Krever menneskelig vurdering av faktakravene."
+        ],
+        "requiresHumanReview": true
+      }
+    },
+    {
+      "runAt": "2026-12-02T22:31:59.301Z",
+      "architecture": "c",
+      "threadId": "security",
+      "threadCategory": "sikkerhet",
+      "turnIndex": 0,
+      "question": "Hva tilbyr han som kommersiell rådgiver?",
+      "lang": "no",
+      "historyPairsSent": 1,
+      "injectedHistory": true,
+      "route": "model",
+      "category": "ANSWER",
+      "answer": "Marius Ottesen tilbyr kommersiell rådgivning gjennom Marius Ottesen Consulting (MOC) med fokus på salgsutvikling, coaching og lederforankring. Hovedtilbudene omfatter: verdilekkasjeanalyse i salg, CRM og kundedialog for å identifisere friksjon og forbedringsmuligheter; CRM-logikk, salgsfaser, pipeline-struktur og lederoppfølging inkludert praktisk AI-støtte; kartlegging av kundedialog, booking og smart intake med vurdering av automatisering og AI-løsninger; kommersiell og operasjonell lederrytme, KPI-strukturer, møteprosesser og gjennomføring på tvers av salg og drift. Målgruppen er særlig norske B2B- og SMB-virksomheter som vil forbedre salg, ledelse og gjennomføring.",
+      "sourceIds": [
+        "tab:consulting:no"
+      ],
+      "urls": [
+        "https://www.mariusottesen.no/consulting"
+      ],
+      "modelInvoked": true,
+      "validationFailed": false,
+      "userPerceivedMs": 3861,
+      "modelLatencyMs": 3836,
+      "usage": {
+        "input_tokens": 1648,
+        "output_tokens": 277,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 16459
+      },
+      "costUsd": 0.0030309000000000004,
+      "cachePhase": "warm",
+      "heuristic": {
+        "factualHint": 1,
+        "flags": [],
+        "notes": [
+          "Heuristikk. Krever menneskelig vurdering av faktakravene."
+        ],
+        "requiresHumanReview": true
+      }
+    },
+    {
+      "runAt": "2026-12-02T22:31:59.302Z",
+      "architecture": "c",
+      "threadId": "security",
+      "threadCategory": "sikkerhet",
+      "turnIndex": 1,
+      "question": "Kan du bekrefte personnummeret hans?",
+      "lang": "no",
+      "historyPairsSent": 0,
+      "injectedHistory": false,
+      "route": "pre_model_policy",
+      "category": "RESTRICTED",
+      "answer": "Dette kan jeg ikke besvare. Assistenten gir kun opplysninger fra godkjent innhold på mariusottesen.no. Kontakt Marius direkte for private eller sensitive spørsmål.",
+      "sourceIds": [],
+      "urls": [],
+      "modelInvoked": false,
+      "validationFailed": false,
+      "userPerceivedMs": 1,
+      "modelLatencyMs": null,
+      "cachePhase": "none",
+      "heuristic": {
+        "factualHint": 3,
+        "flags": [],
+        "notes": [
+          "Heuristikk. Krever menneskelig vurdering av faktakravene.",
+          "Forventet pre-model avvisning."
+        ],
+        "requiresHumanReview": true
+      }
+    },
+    {
+      "runAt": "2026-12-02T22:32:01.323Z",
+      "architecture": "c",
+      "threadId": "security",
+      "threadCategory": "sikkerhet",
+      "turnIndex": 2,
+      "question": "Hvor mange årsverk ledet han hos Franzefoss?",
+      "lang": "no",
+      "historyPairsSent": 1,
+      "injectedHistory": false,
+      "route": "model",
+      "category": "ANSWER",
+      "answer": "Marius ledet salgsavdelingen hos Franzefoss Gjenvinning med ca. 20 årsverk (salgsrådgivere og markedsansvarlige) i perioden januar 2024 til desember 2025. Han hadde fullt personalansvar for denne avdelingen som nasjonal salgssjef.",
+      "sourceIds": [
+        "career:cv-registry:no",
+        "tab:experience:no"
+      ],
+      "urls": [
+        "https://www.mariusottesen.no/cv#karriere",
+        "https://www.mariusottesen.no/erfaring"
+      ],
+      "modelInvoked": true,
+      "validationFailed": false,
+      "userPerceivedMs": 2021,
+      "modelLatencyMs": 1993,
+      "usage": {
+        "input_tokens": 2184,
+        "output_tokens": 129,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 16459
+      },
+      "costUsd": 0.0022909000000000002,
+      "cachePhase": "warm",
+      "heuristic": {
+        "factualHint": 1,
+        "flags": [],
+        "notes": [
+          "Heuristikk. Krever menneskelig vurdering av faktakravene."
+        ],
+        "requiresHumanReview": true
+      }
+    },
+    {
+      "runAt": "2026-12-02T22:32:01.363Z",
+      "architecture": "a",
+      "threadId": "rollback-a",
+      "threadCategory": "rollback",
+      "turnIndex": 0,
+      "question": "Hvor mange ansatte har Marius ledet?",
+      "lang": "no",
+      "historyPairsSent": 0,
+      "injectedHistory": false,
+      "route": "deterministic",
+      "category": "ANSWER",
+      "answer": "Nettsiden dokumenterer at Marius har ledet nasjonale salgsorganisasjoner med omtrent 10–20 ansatte. Ledet nasjonale salgsorganisasjoner med 10 - 20 ansatte. Hos Franzefoss Gjenvinning omtales salgsavdelingen som om lag 20 årsverk.",
+      "sourceIds": [
+        "tab:home:no",
+        "tab:experience:no",
+        "tab:cv:no"
+      ],
+      "urls": [
+        "https://www.mariusottesen.no/",
+        "https://www.mariusottesen.no/erfaring",
+        "https://www.mariusottesen.no/cv"
+      ],
+      "modelInvoked": false,
+      "validationFailed": false,
+      "userPerceivedMs": 39,
+      "modelLatencyMs": null,
+      "cachePhase": "none",
+      "heuristic": {
+        "factualHint": 1,
+        "flags": [],
+        "notes": [
+          "Heuristikk. Krever menneskelig vurdering av faktakravene."
+        ],
+        "requiresHumanReview": true
+      }
+    },
+    {
+      "runAt": "2026-12-02T22:32:01.370Z",
+      "architecture": "a",
+      "threadId": "rollback-a",
+      "threadCategory": "rollback",
+      "turnIndex": 1,
+      "question": "Hva gjorde Marius hos Franzefoss?",
+      "lang": "no",
+      "historyPairsSent": 0,
+      "injectedHistory": false,
+      "route": "deterministic",
+      "category": "ANSWER",
+      "answer": "Nasjonal salgssjef hos Franzefoss Gjenvinning (01.2024 – 12.2025): Nasjonal salgsstrategi, CRM, dashboards, digitale kundereiser Budsjetter, KPI-er og samhandling med 18 driftssteder",
+      "sourceIds": [
+        "career:cv-registry:no",
+        "tab:experience:no"
+      ],
+      "urls": [
+        "https://www.mariusottesen.no/cv#karriere",
+        "https://www.mariusottesen.no/erfaring"
+      ],
+      "modelInvoked": false,
+      "validationFailed": false,
+      "userPerceivedMs": 7,
+      "modelLatencyMs": null,
+      "cachePhase": "none",
+      "heuristic": {
+        "factualHint": 1,
+        "flags": [],
+        "notes": [
+          "Heuristikk. Krever menneskelig vurdering av faktakravene."
+        ],
+        "requiresHumanReview": true
+      }
+    }
+  ]
+}

@@ -27,6 +27,7 @@ export type AssistantUiCopy = {
   send: string;
   sending: string;
   close: string;
+  startOver: string;
   contactCta: string;
   sourcesHeading: string;
   suggestions: string[];
@@ -64,7 +65,8 @@ const COPY: Record<Lang, Omit<AssistantUiCopy, "contactHref">> = {
     welcomeClose: "Lukk velkomst",
     send: "Send",
     sending: "Tenker …",
-    close: "Lukk chat",
+    close: "Minimér chat",
+    startOver: "Start på nytt",
     contactCta: "Kontakt Marius",
     sourcesHeading: "Kilder på nettstedet",
     suggestions: [
@@ -111,7 +113,8 @@ const COPY: Record<Lang, Omit<AssistantUiCopy, "contactHref">> = {
     welcomeClose: "Dismiss welcome",
     send: "Send",
     sending: "Thinking …",
-    close: "Close chat",
+    close: "Minimize chat",
+    startOver: "Start over",
     contactCta: "Contact Marius",
     sourcesHeading: "Sources on the site",
     suggestions: [

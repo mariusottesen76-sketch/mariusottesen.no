@@ -35,12 +35,51 @@ function normalizeContent(raw: string, maxChars: number): string {
 }
 
 export type SanitizeHistoryResult =
-  | { ok: true; messages: AssistantHistoryMessage[] }
+  | { ok: true; messages: AssistantHistoryMessage[]; droppedPairs?: number }
   | { ok: false; reason: string };
 
+type HistoryPair = { user: AssistantHistoryMessage; assistant: AssistantHistoryMessage };
+
+function parseHistoryEntry(item: unknown): AssistantHistoryMessage | null {
+  if (!item || typeof item !== "object") return null;
+  const role = (item as AssistantHistoryMessage).role;
+  const contentRaw = (item as AssistantHistoryMessage).content;
+  if (role !== "user" && role !== "assistant") return null;
+  if (typeof contentRaw !== "string") return null;
+  const content = normalizeContent(
+    scrubSensitiveSnippets(contentRaw),
+    ASSISTANT_HISTORY_LIMITS.maxMessageChars
+  );
+  if (!content || containsBlockedPattern(content)) return null;
+  return { role, content };
+}
+
+function extractCompletePairs(raw: AssistantHistoryMessage[]): HistoryPair[] {
+  const pairs: HistoryPair[] = [];
+  for (let i = 0; i < raw.length; i++) {
+    const current = raw[i];
+    if (current.role !== "user") continue;
+    const next = raw[i + 1];
+    if (!next || next.role !== "assistant") continue;
+    pairs.push({ user: current, assistant: next });
+    i += 1;
+  }
+  return pairs;
+}
+
+function pairCharLength(pair: HistoryPair): number {
+  return pair.user.content.length + pair.assistant.content.length;
+}
+
+function fitsTotalCharBudget(pairs: HistoryPair[]): boolean {
+  const total = pairs.reduce((n, p) => n + pairCharLength(p), 0);
+  return total <= ASSISTANT_HISTORY_LIMITS.maxTotalHistoryChars;
+}
+
 /**
- * Validerer klienthistorikk — brukes kun når server eksperiment (09B) er aktiv.
+ * Validerer klienthistorikk — brukes kun når server eksperiment (09B/C) er aktiv.
  * Returnerer kronologiske user/assistant-meldinger uten inkludert gjeldende spørsmål.
+ * Lange tråder trimmes til siste fire komplette par; ugyldige par droppes isolert.
  */
 export function sanitizeConversationHistory(raw: unknown): SanitizeHistoryResult {
   if (raw === undefined || raw === null) {
@@ -49,56 +88,33 @@ export function sanitizeConversationHistory(raw: unknown): SanitizeHistoryResult
   if (!Array.isArray(raw)) {
     return { ok: false, reason: "history_not_array" };
   }
-  if (raw.length > ASSISTANT_HISTORY_LIMITS.maxMessages) {
-    return { ok: false, reason: "history_too_many_messages" };
-  }
 
-  const cleaned: AssistantHistoryMessage[] = [];
-  let totalChars = 0;
-
+  const parsed: AssistantHistoryMessage[] = [];
   for (const item of raw) {
-    if (!item || typeof item !== "object") {
-      return { ok: false, reason: "invalid_history_item" };
-    }
-    const role = (item as AssistantHistoryMessage).role;
-    const contentRaw = (item as AssistantHistoryMessage).content;
-    if (role !== "user" && role !== "assistant") {
-      return { ok: false, reason: "invalid_history_role" };
-    }
-    if (typeof contentRaw !== "string") {
-      return { ok: false, reason: "invalid_history_content" };
-    }
-    const content = normalizeContent(
-      scrubSensitiveSnippets(contentRaw),
-      ASSISTANT_HISTORY_LIMITS.maxMessageChars
-    );
-    if (!content) {
-      return { ok: false, reason: "empty_history_content" };
-    }
-    if (containsBlockedPattern(content)) {
-      return { ok: false, reason: "blocked_history_pattern" };
-    }
-    totalChars += content.length;
-    if (totalChars > ASSISTANT_HISTORY_LIMITS.maxTotalHistoryChars) {
-      return { ok: false, reason: "history_total_too_long" };
-    }
-    cleaned.push({ role, content });
+    const entry = parseHistoryEntry(item);
+    if (entry) parsed.push(entry);
   }
 
-  if (cleaned.length % 2 !== 0) {
-    return { ok: false, reason: "incomplete_history_pair" };
+  let pairs = extractCompletePairs(parsed);
+  const initialPairCount = pairs.length;
+
+  const maxPairs = ASSISTANT_HISTORY_LIMITS.maxTurnPairs;
+  if (pairs.length > maxPairs) {
+    pairs = pairs.slice(-maxPairs);
   }
 
-  const maxMessages = ASSISTANT_HISTORY_LIMITS.maxTurnPairs * 2;
-  const slice = cleaned.length > maxMessages ? cleaned.slice(-maxMessages) : cleaned;
-
-  for (let i = 0; i < slice.length; i += 2) {
-    if (slice[i].role !== "user" || slice[i + 1].role !== "assistant") {
-      return { ok: false, reason: "invalid_turn_order" };
-    }
+  while (pairs.length > 0 && !fitsTotalCharBudget(pairs)) {
+    pairs.shift();
   }
 
-  return { ok: true, messages: slice };
+  const messages: AssistantHistoryMessage[] = [];
+  for (const p of pairs) {
+    messages.push(p.user, p.assistant);
+  }
+
+  const droppedPairs = Math.max(0, initialPairCount - pairs.length);
+
+  return { ok: true, messages, ...(droppedPairs > 0 ? { droppedPairs } : {}) };
 }
 
 /** Fjerner interne markører som modellen ikke skal vise sluttbruker. */

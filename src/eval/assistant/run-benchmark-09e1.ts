@@ -200,7 +200,7 @@ function summarize(records: BenchmarkRecord[]) {
     const avgLatency =
       list.filter((r) => r.modelInvoked).reduce((n, r) => n + r.latencyMs, 0) /
       Math.max(1, list.filter((r) => r.modelInvoked).length);
-    const scores = list.map((r) => r.autoScore.factual);
+    const scores = list.map((r) => Number(r.autoScore.factual));
     const avgScore = scores.reduce((a, b) => a + b, 0) / Math.max(1, scores.length);
     summary[arch] = { turns: list.length, modelCalls, deterministic: det, costUsd: cost, cacheReads, cacheWrites, avgLatencyMs: avgLatency, avgAutoFactual: avgScore };
   }

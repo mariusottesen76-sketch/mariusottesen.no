@@ -4,7 +4,11 @@ import { getErfaringData } from "../../data/erfaringInnhold";
 import { getMocResultaterPunkter } from "../../data/moc-consulting-resultater";
 import { getHovedpakker } from "../../data/consulting";
 import { formatCvAssistantKnowledgeBlock, getDokumentasjonData } from "../../data/dokumentasjon";
-import { formatCareerInventoryPlain, getDistinctEmployers } from "../../data/career-facts";
+import {
+  formatCareerDetailedForKnowledge,
+  formatCareerInventoryPlain,
+  getDistinctEmployers,
+} from "../../data/career-facts";
 import { formatOpenApplicationExcerpt } from "../../data/open-application-knowledge";
 import { getRekruttererVerdiData } from "../../data/rekrutterer-verdi";
 import { getTranslation } from "../../data/translations";
@@ -150,6 +154,7 @@ function buildCareerRegistrySection(lang: Lang, sourceId: string): CoreKnowledge
       ? `Godkjent CV (${CV_PDF_VERSJON}). Arbeidsgivere i registry: ${employers.join(", ")}.`
       : `Approved CV (${CV_PDF_VERSJON}). Employers in registry: ${employers.join(", ")}.`,
     formatCareerInventoryPlain(lang),
+    formatCareerDetailedForKnowledge(lang),
   ].join("\n\n");
   return section(sourceId, body);
 }

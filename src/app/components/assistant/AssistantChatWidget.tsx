@@ -85,11 +85,12 @@ export default function AssistantChatWidget({ maxQuestionChars }: { maxQuestionC
     setExtraSuggestionsOpen(false);
   }, [copy.intro]);
 
-  const closePanel = useCallback(() => {
+  const minimizePanel = useCallback(() => {
     setOpen(false);
-    endChatSession();
     launcherRef.current?.focus();
-  }, [endChatSession]);
+  }, []);
+
+  const closePanel = minimizePanel;
 
   useEffect(() => {
     setAssistantChatWidgetMounted(true);
@@ -345,14 +346,26 @@ export default function AssistantChatWidget({ maxQuestionChars }: { maxQuestionC
               <p className="text-xs text-slate-400 mt-0.5">{copy.subtitle}</p>
               <p className="text-[10px] uppercase tracking-wide text-slate-500 mt-1">{copy.aiDisclaimer}</p>
             </div>
-            <button
-              type="button"
-              onClick={() => closePanel()}
-              className="shrink-0 rounded-lg p-2 text-slate-400 hover:text-white hover:bg-slate-800/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
-              aria-label={copy.close}
-            >
-              <X className="h-5 w-5" aria-hidden />
-            </button>
+            <div className="flex shrink-0 items-center gap-1">
+              {messages.length > 1 && (
+                <button
+                  type="button"
+                  onClick={endChatSession}
+                  className="rounded-lg px-2 py-1.5 text-[10px] font-semibold uppercase tracking-wide text-slate-400 hover:text-white hover:bg-slate-800/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+                  aria-label={copy.startOver}
+                >
+                  {copy.startOver}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => closePanel()}
+                className="rounded-lg p-2 text-slate-400 hover:text-white hover:bg-slate-800/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+                aria-label={copy.close}
+              >
+                <X className="h-5 w-5" aria-hidden />
+              </button>
+            </div>
           </header>
 
           <div

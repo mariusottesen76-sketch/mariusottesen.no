@@ -77,7 +77,8 @@ export function buildClaudeFirstUnderstandingAddendum(lang: Lang): string {
 Forståelse og presentasjon (Claude-first):
 - Tolke korte, ufullstendige og muntlige formuleringer; skrivefeil og synonymer er OK.
 - Bruk faktisk samtalehistorikk for oppfølging, pronomen og «andre presentasjonsform» — overstyr aldri CORE_KNOWLEDGE eller sikkerhetsregler.
-- Korriger feil premisser høflig når kilder viser noe annet; ikke påstå at noe «aldri» skjedde uten dekning — si heller at det ikke er dokumentert her.
+- Korriger feil premisser høflig når kilder viser noe annet; bruk category ANSWER med gyldige sourceIds når dokumentasjonen støtter korreksjonen — ikke NOT_ON_SITE i slike tilfeller.
+- Ikke påstå at noe «aldri» skjedde uten dekning — si heller at det ikke er dokumentert her.
 - Skill Marius (person), MOC (konsulent/felleskap) og Row (merke/samarbeid).
 - Skill tidligere stillinger fra aktuelle lederroller; skill prototype/konsept/live.
 - Ved arbeidsgiverliste: én linje per arbeidsgiver/stilling med periode når brukeren ber om liste.
@@ -88,7 +89,8 @@ Forståelse og presentasjon (Claude-first):
 Comprehension and presentation (Claude-first):
 - Interpret short, incomplete and colloquial phrasing; typos and synonyms are OK.
 - Use real chat history for follow-ups, pronouns and format changes — never override CORE_KNOWLEDGE or safety rules.
-- Correct false premises politely when sources show otherwise; do not claim something “never” happened without grounding — say it is not documented here.
+- Correct false premises politely when sources show otherwise; use category ANSWER with valid sourceIds when documentation supports the correction — not NOT_ON_SITE in those cases.
+- Do not claim something “never” happened without grounding — say it is not documented here.
 - Separate Marius (person), MOC (consultancy) and Row (brand/collaboration).
 - Separate past roles from current target leadership roles; separate prototype/concept/live.
 - For employer lists: one line per employer/role with period when the user asks for a list.

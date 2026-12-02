@@ -214,6 +214,42 @@ export function getDistinctEmployers(lang: Lang): string[] {
   return getCareerPositions(lang).map((p) => p.employer);
 }
 
+/** Utvidet struktur for kjernekunnskap (09F) — personalansvar og dokumenterte resultater. */
+export function formatCareerDetailedForKnowledge(lang: Lang): string {
+  const positions = getCareerPositions(lang);
+  const blocks = positions.map((p) => {
+    const title = p.titleProgression ? `${p.titleProgression} (${p.title})` : p.title;
+    const lines = [`${p.employer}: ${title}, ${p.periodDisplay}`];
+    if (p.geographicScope) {
+      lines.push(lang === "no" ? `Område: ${p.geographicScope}` : `Scope: ${p.geographicScope}`);
+    }
+    if (p.peopleManagement) {
+      lines.push(
+        lang === "no" ? `Personalansvar: ${p.peopleManagement}` : `People management: ${p.peopleManagement}`
+      );
+    }
+    if (p.plBudgetResult) {
+      lines.push(lang === "no" ? "P&L/budsjettansvar: dokumentert i godkjent CV." : "P&L/budget responsibility: documented in approved CV.");
+    }
+    if (p.parallelNote) {
+      lines.push(p.parallelNote);
+    }
+    if (p.responsibilities.length) {
+      lines.push(
+        (lang === "no" ? "Ansvar: " : "Responsibilities: ") + p.responsibilities.join("; ")
+      );
+    }
+    if (p.documentedResults?.length) {
+      lines.push(
+        (lang === "no" ? "Dokumenterte resultater: " : "Documented results: ") +
+          p.documentedResults.join("; ")
+      );
+    }
+    return lines.join("\n");
+  });
+  return blocks.join("\n\n");
+}
+
 export function formatCareerInventoryPlain(lang: Lang): string {
   const positions = getCareerPositions(lang);
   const lines = positions.map((p) => {

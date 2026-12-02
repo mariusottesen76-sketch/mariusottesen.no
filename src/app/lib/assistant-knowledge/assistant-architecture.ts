@@ -42,6 +42,11 @@ export function allowPostModelDeterministicFallbacks(arch: AssistantArchitecture
   return arch === "a";
 }
 
+/** 09F — begrenset valideringsgjenoppretting for Claude-first (B/C) i produksjon. */
+export function allowValidationRecoveryFallbacks(arch: AssistantArchitecture): boolean {
+  return isClaudeFirstArchitecture(arch);
+}
+
 export function architectureFromConfig(config: AssistantRuntimeConfig): AssistantArchitecture {
   return config.architecture ?? "a";
 }

@@ -110,16 +110,27 @@ describe("09B — conversation history pipeline", () => {
     assert.match(systemText, /CORE_KNOWLEDGE/);
   });
 
-  it("rejects invalid history when experiment is on", async () => {
+  it("ignores incomplete trailing history and still answers (09F)", async () => {
     const res = await runAssistantQuery(
       {
         question: "Test?",
         lang: "no",
         history: [{ role: "user", content: "Incomplete" }],
       },
-      { config: experimentConfig }
+      {
+        config: experimentConfig,
+        callModel: async () => ({
+          ok: true,
+          payload: {
+            category: "NOT_ON_SITE",
+            answer: "Ingen dekkende fakta i kilder.",
+            sourceIds: [],
+          },
+        }),
+      }
     );
-    assert.equal(res.errorCode, "invalid_request");
+    assert.notEqual(res.errorCode, "invalid_request");
+    assert.ok(res.answer.trim().length > 0);
   });
 
   it("strips leaked internal markers from model answer", async () => {

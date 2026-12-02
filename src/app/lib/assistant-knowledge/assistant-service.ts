@@ -7,6 +7,7 @@ import {
 } from "./assistant-config";
 import {
   allowPostModelDeterministicFallbacks,
+  allowValidationRecoveryFallbacks,
   architectureFromConfig,
   bypassOrdinaryDeterministicHandlers,
   isClaudeFirstArchitecture,
@@ -78,6 +79,14 @@ import {
   tryReferencesBriefAnswer,
 } from "./references-brief-answer";
 import { urlsForSourceIds, validateModelPayload, assertUrlsAllowed } from "./validate-response";
+import {
+  buildGracefulAssistantFallback,
+  buildValidationRetryUserAppendix,
+  logAssistantRecoveryEvent,
+  shouldRetryParseError,
+  shouldRetryValidationReason,
+  type ValidationRecoveryReason,
+} from "./model-validation-recovery";
 import {
   isPlausibleAnthropicModelId,
   technicalFailureReply,
@@ -289,17 +298,18 @@ export async function runAssistantQuery(
   let historyForModel: AssistantHistoryMessage[] = [];
   if (claudeFirst && body.history !== undefined) {
     const sanitized = sanitizeConversationHistory(body.history);
-    if (!sanitized.ok) {
-      return {
-        category: "NOT_ON_SITE",
-        answer: "",
-        lang,
-        sourceIds: [],
-        urls: [],
-        errorCode: "invalid_request",
-      };
+    if (sanitized.ok) {
+      historyForModel = sanitized.messages;
+      if (sanitized.droppedPairs) {
+        logAssistantRecoveryEvent({
+          phase: "validation_fallback",
+          reason: `history_dropped_pairs:${sanitized.droppedPairs}`,
+          architecture: arch,
+        });
+      }
+    } else {
+      historyForModel = [];
     }
-    historyForModel = sanitized.messages;
   }
 
   const clientCtx = sanitizeClientContext(body.context);
@@ -573,24 +583,57 @@ export async function runAssistantQuery(
         signal: input.signal,
       }));
 
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), ASSISTANT_LIMITS.requestTimeoutMs);
+  const invokeModel = async (opts: {
+    parseRetried: boolean;
+    userTurnOverride?: string;
+  }): Promise<ModelCallResult> => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), ASSISTANT_LIMITS.requestTimeoutMs);
+    const userTurn =
+      opts.userTurnOverride ?? (useHistoryPipeline ? experimentTurn! : undefined);
+    const historyMessages = useHistoryPipeline
+      ? [...historyForModel, { role: "user" as const, content: userTurn! }]
+      : undefined;
+    try {
+      return await callModel({
+        apiKey,
+        model: runtimeConfig.model,
+        system,
+        maxOutputTokens,
+        ...(useHistoryPipeline
+          ? { messages: historyMessages }
+          : { userMessage: opts.userTurnOverride ?? userMessage }),
+        signal: controller.signal,
+      });
+    } finally {
+      clearTimeout(timer);
+    }
+  };
 
-  let modelResult: ModelCallResult;
-  try {
-    modelResult = await callModel({
-      apiKey,
-      model: runtimeConfig.model,
-      system,
-      maxOutputTokens,
-      ...(useHistoryPipeline ? { messages: modelMessages } : { userMessage }),
-      signal: controller.signal,
+  let parseRetried = false;
+  let modelResult = await invokeModel({ parseRetried });
+  if (!modelResult.ok && modelResult.code === "parse_error" && shouldRetryParseError(parseRetried)) {
+    parseRetried = true;
+    logAssistantRecoveryEvent({
+      phase: "parse_retry",
+      reason: "parse_error",
+      retried: true,
+      architecture: arch,
     });
-  } finally {
-    clearTimeout(timer);
+    modelResult = await invokeModel({ parseRetried });
   }
 
+  const validationRecovery = allowValidationRecoveryFallbacks(arch);
   if (!modelResult.ok) {
+    if (validationRecovery && modelResult.code === "parse_error") {
+      logAssistantRecoveryEvent({
+        phase: "parse_fallback",
+        reason: "parse_error",
+        retried: parseRetried,
+        architecture: arch,
+      });
+      return attachConversationFocus(buildGracefulAssistantFallback(lang), question, clientCtx);
+    }
     const code: Extract<AssistantErrorCode, "model_error" | "timeout" | "validation_failed"> =
       modelResult.code === "timeout"
         ? "timeout"
@@ -600,18 +643,69 @@ export async function runAssistantQuery(
     return buildTechnicalFailure(lang, code);
   }
 
-  const validated = validateModelPayload(modelResult.payload, contexts, lang, coreGrounding);
+  let validated = validateModelPayload(modelResult.payload, contexts, lang, coreGrounding);
+  let validationRetried = false;
+  if (
+    !validated.ok &&
+    validationRecovery &&
+    shouldRetryValidationReason(validated.reason) &&
+    !validationRetried
+  ) {
+    validationRetried = true;
+    const allowedIds = [
+      ...(coreGrounding ?? []).map((c) => c.sourceId),
+      ...contexts.map((c) => c.sourceId),
+    ];
+    const retryTurn =
+      (experimentTurn ?? buildExperimentTurnUserContent(question, contexts)) +
+      buildValidationRetryUserAppendix(
+        validated.reason as ValidationRecoveryReason,
+        lang,
+        allowedIds
+      );
+    logAssistantRecoveryEvent({
+      phase: "validation_retry",
+      reason: validated.reason,
+      retried: true,
+      architecture: arch,
+    });
+    modelResult = await invokeModel({ parseRetried: true, userTurnOverride: retryTurn });
+    if (modelResult.ok) {
+      validated = validateModelPayload(modelResult.payload, contexts, lang, coreGrounding);
+    }
+  }
   const postModelFallbacks = allowPostModelDeterministicFallbacks(arch);
+  const tryDeterministicAnswer = (): AssistantResponseBody | null => {
+    const excerptFallback = tryGroundedOverviewAnswer(question, contexts, lang);
+    if (excerptFallback) {
+      return buildResponse("ANSWER", excerptFallback.answer, lang, [excerptFallback.sourceId]);
+    }
+    const authoritativeModelFallback = tryAuthoritativeGroundedAnswer(question, lang, conversationFocus);
+    if (authoritativeModelFallback) {
+      return buildResponse(
+        "ANSWER",
+        authoritativeModelFallback.answer,
+        lang,
+        authoritativeModelFallback.sourceIds.slice(0, 3)
+      );
+    }
+    return null;
+  };
+
   if (!validated.ok) {
-    if (postModelFallbacks) {
-      const excerptFallback = tryGroundedOverviewAnswer(question, contexts, lang);
-      if (excerptFallback) {
-        return attachConversationFocus(
-          buildResponse("ANSWER", excerptFallback.answer, lang, [excerptFallback.sourceId]),
-          question,
-          clientCtx
-        );
+    if (postModelFallbacks || validationRecovery) {
+      const deterministic = tryDeterministicAnswer();
+      if (deterministic) {
+        return attachConversationFocus(deterministic, question, clientCtx);
       }
+    }
+    if (validationRecovery) {
+      logAssistantRecoveryEvent({
+        phase: "validation_fallback",
+        reason: validated.reason,
+        architecture: arch,
+      });
+      return attachConversationFocus(buildGracefulAssistantFallback(lang), question, clientCtx);
     }
     return buildTechnicalFailure(lang, "validation_failed");
   }
