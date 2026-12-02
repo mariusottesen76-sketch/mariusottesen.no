@@ -35,8 +35,8 @@ export const ROW_EXTERNAL_SOURCES: RowExternalSourceDef[] = [
       en: "Public website for Row Solutions — active SMB advisory collaboration.",
     },
     excerpt: {
-      no: "Row Solutions – bedre kommersiell flyt fra synlighet til salg og oppfølging. Aktivt SMB-rådgivningssamarbeid (rowsolutions.no). Fire tjenesteområder: synlighet og posisjonering; salg og kundeoppfølging; arbeidsflyt og praktisk AI; forretningsutvikling og gjennomføring. Row er felles markedsnavn, ikke eget registrert AS — adskilt fra MOC.",
-      en: "Row Solutions – better commercial flow from visibility to sales and follow-up. Active SME advisory collaboration (rowsolutions.no). Four service areas: visibility and positioning; sales and customer follow-up; workflow and practical AI; business development and execution. Row is a shared brand name, not a separately registered company — separate from MOC.",
+      no: "Row Solutions – bedre kommersiell flyt fra synlighet til salg og oppfølging. Kommersielt rådgivningssamarbeid mellom Marius Ottesen og Thomas Holm (rowsolutions.no) — aktivt SMB-tilbud med felles markedsnavn, ikke eget registrert AS. Fire tjenesteområder: synlighet og posisjonering; salg og kundeoppfølging; arbeidsflyt og praktisk AI; forretningsutvikling og gjennomføring. Adskilt fra Marius Ottesen Consulting (MOC).",
+      en: "Row Solutions – better commercial flow from visibility to sales and follow-up. Commercial advisory collaboration between Marius Ottesen and Thomas Holm (rowsolutions.no) — active SME offer under a shared brand name, not a separately registered company. Four service areas: visibility and positioning; sales and customer follow-up; workflow and practical AI; business development and execution. Separate from Marius Ottesen Consulting (MOC).",
     },
   },
   {

@@ -45,7 +45,17 @@ export async function POST(req: Request) {
       ? (body as AssistantRequestBody).context
       : undefined;
 
-  const result = await runAssistantQuery({ question, lang, context: contextRaw });
+  const historyRaw =
+    typeof body === "object" && body !== null && "history" in body
+      ? (body as AssistantRequestBody).history
+      : undefined;
+
+  const result = await runAssistantQuery({
+    question,
+    lang,
+    context: contextRaw,
+    history: historyRaw,
+  });
   const status =
     result.errorCode === "rate_limited"
       ? 429
@@ -69,6 +79,6 @@ export async function GET() {
     uiEnabled: isAssistantUiEnabled(),
     maxQuestionChars: ASSISTANT_LIMITS.maxQuestionChars,
     maxSources: ASSISTANT_LIMITS.maxSources,
-    note: "POST JSON { question, lang?, context?: { employerKey? } }. CHAT_ENABLED must be true with ANTHROPIC_API_KEY set.",
+    note: "POST JSON { question, lang?, context?: { employerKey?, topicKey? }, history?: [{ role, content }] }. CHAT_ENABLED must be true with ANTHROPIC_API_KEY set.",
   });
 }
