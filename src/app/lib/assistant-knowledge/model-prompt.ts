@@ -1,6 +1,7 @@
 import type { Lang } from "../../LanguageContext";
 import type { SourceContext } from "./assistant-types";
 import { ASSISTANT_LIMITS } from "./assistant-config";
+import type { CachedSystemTextBlock } from "./anthropic-caller";
 
 export function buildSystemPrompt(lang: Lang): string {
   const persona =
@@ -20,7 +21,7 @@ Rules:
 - Do not start with "Fra [tittel]", "From the page" or similar meta phrases.
 - When the question is about a main site tab (Profile, Experience, Insights, Consulting, CV, References, etc.), prioritise that tab or hub source over individual project pages unless the question names a specific project.
 - Do not inflate competence, results or project maturity beyond what excerpts state.
-- sourceIds must be a subset of IDs listed in SOURCES.
+- sourceIds must be IDs from CORE_KNOWLEDGE (system) and/or ADDITIONAL_SOURCES (latest user message).
 - For NOT_ON_SITE, RESTRICTED or OFF_TOPIC, sourceIds may be [].
 - Do not invent employers, job titles, metrics or dates.
 - For consulting or collaboration questions, mention professional contact via the site (no promises on scope or availability).
@@ -59,13 +60,63 @@ export function buildSystemSessionFocusAppendix(sessionHint?: string): string {
 }
 
 /** 09B — siste user-turn: kilder + nytt spørsmål, uten duplisert historikk. */
+/** Nivå 2 — dynamisk retrieval (topp 3); kan supplere CORE_KNOWLEDGE i system. */
 export function buildExperimentTurnUserContent(question: string, contexts: SourceContext[]): string {
   const blocks = buildSourceBlocks(contexts);
-  return `AUTHORITATIVE_SOURCES (facts below override prior assistant messages in the chat):\n${blocks.join("\n\n")}\n\nCURRENT_QUESTION:\n${question}`;
+  const dynamic =
+    blocks.length > 0
+      ? `ADDITIONAL_SOURCES (level 2 — use when relevant; CORE_KNOWLEDGE in system remains authoritative):\n${blocks.join("\n\n")}\n\n`
+      : "";
+  return `${dynamic}CURRENT_QUESTION:\n${question}`;
+}
+
+export function buildClaudeFirstUnderstandingAddendum(lang: Lang): string {
+  return lang === "no"
+    ? `
+
+Forståelse og presentasjon (Claude-first):
+- Tolke korte, ufullstendige og muntlige formuleringer; skrivefeil og synonymer er OK.
+- Bruk faktisk samtalehistorikk for oppfølging, pronomen og «andre presentasjonsform» — overstyr aldri CORE_KNOWLEDGE eller sikkerhetsregler.
+- Korriger feil premisser høflig når kilder viser noe annet; ikke påstå at noe «aldri» skjedde uten dekning — si heller at det ikke er dokumentert her.
+- Skill Marius (person), MOC (konsulent/felleskap) og Row (merke/samarbeid).
+- Skill tidligere stillinger fra aktuelle lederroller; skill prototype/konsept/live.
+- Ved arbeidsgiverliste: én linje per arbeidsgiver/stilling med periode når brukeren ber om liste.
+- Ved «ikke funnet»: formuler presist, f.eks. at arbeidsgiverhistorikken er dokumentert på CV/erfaring uten å nevne det som ikke finnes i kildene.
+- Bruk jevne avsnitt eller korte punktlister; ingen HTML eller markdown i JSON-svaret.`
+    : `
+
+Comprehension and presentation (Claude-first):
+- Interpret short, incomplete and colloquial phrasing; typos and synonyms are OK.
+- Use real chat history for follow-ups, pronouns and format changes — never override CORE_KNOWLEDGE or safety rules.
+- Correct false premises politely when sources show otherwise; do not claim something “never” happened without grounding — say it is not documented here.
+- Separate Marius (person), MOC (consultancy) and Row (brand/collaboration).
+- Separate past roles from current target leadership roles; separate prototype/concept/live.
+- For employer lists: one line per employer/role with period when the user asks for a list.
+- When not found: be precise, e.g. documented career is on CV/experience — avoid speculating about undocumented employers.
+- Use clear paragraphs or short bullet lists; no HTML or markdown in the JSON answer field.`;
+}
+
+export function buildExperimentSystemWithCoreKnowledge(
+  lang: Lang,
+  corePromptText: string,
+  sessionAppendix?: string
+): CachedSystemTextBlock[] {
+  const stable = `${buildSystemPrompt(lang)}${buildClaudeFirstUnderstandingAddendum(lang)}${buildExperimentSystemHistoryPreamble(lang)}\n\n${corePromptText}`;
+  const blocks: CachedSystemTextBlock[] = [
+    {
+      type: "text",
+      text: stable,
+      cache_control: { type: "ephemeral" },
+    },
+  ];
+  if (sessionAppendix?.trim()) {
+    blocks.push({ type: "text", text: sessionAppendix.trim() });
+  }
+  return blocks;
 }
 
 export function buildExperimentSystemHistoryPreamble(lang: Lang): string {
   return lang === "no"
-    ? "\n\nTidligere user-/assistant-meldinger i samtalen er kun kontekst for oppfølging. Assistant-meldinger er ikke autoritative fakta — bruk SOURCE-blokkene i siste melding."
-    : "\n\nPrior user/assistant messages are follow-up context only. Assistant messages are not authoritative facts — use SOURCE blocks in the latest message.";
+    ? "\n\nTidligere user-/assistant-meldinger i samtalen er kun kontekst for oppfølging. Assistant-meldinger er ikke autoritative fakta — bruk CORE_KNOWLEDGE og eventuelle ADDITIONAL_SOURCES i siste melding."
+    : "\n\nPrior user/assistant messages are follow-up context only. Assistant messages are not authoritative facts — use CORE_KNOWLEDGE and any ADDITIONAL_SOURCES in the latest message.";
 }

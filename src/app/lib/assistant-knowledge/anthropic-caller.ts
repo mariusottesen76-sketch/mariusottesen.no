@@ -7,14 +7,23 @@ export type AnthropicTurnMessage = {
   content: string;
 };
 
+export type CachedSystemTextBlock = {
+  type: "text";
+  text: string;
+  cache_control?: { type: "ephemeral" };
+};
+
+export type AnthropicSystemInput = string | CachedSystemTextBlock[];
+
 export type ModelCallParams = {
   apiKey: string;
   model: string;
-  system: string;
+  system: AnthropicSystemInput;
   /** Variant A: enkelt user-innhold. */
   userMessage?: string;
   /** 09B: kronologisk Messages API-historikk inkl. siste user-turn. */
   messages?: AnthropicTurnMessage[];
+  maxOutputTokens?: number;
   signal?: AbortSignal;
 };
 
@@ -51,6 +60,11 @@ export function parseModelJson(text: string): ModelReplyPayload | null {
   }
 }
 
+export function anthropicSystemCharLength(system: AnthropicSystemInput): number {
+  if (typeof system === "string") return system.length;
+  return system.reduce((n, block) => n + (block.text?.length ?? 0), 0);
+}
+
 export async function callAnthropicModel(params: ModelCallParams): Promise<ModelCallResult> {
   const client = new Anthropic({ apiKey: params.apiKey });
   const messages =
@@ -66,7 +80,7 @@ export async function callAnthropicModel(params: ModelCallParams): Promise<Model
     const response = await client.messages.create(
       {
         model: params.model,
-        max_tokens: ASSISTANT_LIMITS.maxOutputTokens,
+        max_tokens: params.maxOutputTokens ?? ASSISTANT_LIMITS.maxOutputTokens,
         system: params.system,
         messages,
       },

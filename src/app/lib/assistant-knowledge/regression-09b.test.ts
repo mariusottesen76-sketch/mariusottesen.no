@@ -10,11 +10,13 @@ const experimentConfig = {
   chatEnabled: true,
   apiKeyConfigured: true,
   model: "claude-haiku-4-5-20251001",
+  architecture: "c" as const,
   experiment09b: true,
 };
 
 const legacyConfig = {
   ...experimentConfig,
+  architecture: "a" as const,
   experiment09b: false,
 };
 
@@ -57,8 +59,11 @@ describe("09B — conversation history pipeline", () => {
   });
 
   it("09B sends Messages API history + separate sources turn", async () => {
-    let captured: { userMessage?: string; messages?: { role: string; content: string }[]; system?: string } =
-      {};
+    let captured: {
+      userMessage?: string;
+      messages?: { role: string; content: string }[];
+      system?: import("./anthropic-caller").AnthropicSystemInput;
+    } = {};
   const res = await runAssistantQuery(
       {
         question: "And before that?",
@@ -95,10 +100,14 @@ describe("09B — conversation history pipeline", () => {
     assert.equal(captured.messages![0].role, "user");
     assert.equal(captured.messages![1].role, "assistant");
     assert.equal(captured.messages![2].role, "user");
-    assert.match(captured.messages![2].content, /AUTHORITATIVE_SOURCES/);
+    assert.match(captured.messages![2].content, /ADDITIONAL_SOURCES|CURRENT_QUESTION:/);
     assert.match(captured.messages![2].content, /CURRENT_QUESTION:/);
     assert.ok(!captured.messages![2].content.includes("SESSION_HINT"));
-    assert.match(captured.system ?? "", /Prior user\/assistant messages/);
+    const systemText = Array.isArray(captured.system)
+      ? captured.system.map((b) => b.text ?? "").join("")
+      : (captured.system ?? "");
+    assert.match(systemText, /Prior user\/assistant messages/);
+    assert.match(systemText, /CORE_KNOWLEDGE/);
   });
 
   it("rejects invalid history when experiment is on", async () => {

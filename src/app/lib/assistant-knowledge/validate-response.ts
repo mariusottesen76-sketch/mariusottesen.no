@@ -19,7 +19,9 @@ export function urlsForSourceIds(sourceIds: string[]): string[] {
 export function validateModelPayload(
   payload: ModelReplyPayload,
   contexts: SourceContext[],
-  lang: Lang
+  lang: Lang,
+  /** 09C — tillat sitasjoner fra kjernekunnskap selv uten dynamisk retrieval. */
+  additionalGrounding?: SourceContext[]
 ): { ok: true; payload: ModelReplyPayload } | { ok: false; reason: string } {
   if (!payload.answer?.trim()) {
     return { ok: false, reason: "empty_answer" };
@@ -28,7 +30,8 @@ export function validateModelPayload(
     return { ok: false, reason: "answer_too_long" };
   }
 
-  const allowedIds = new Set(contexts.map((c) => c.sourceId));
+  const grounding = [...(additionalGrounding ?? []), ...contexts];
+  const allowedIds = new Set(grounding.map((c) => c.sourceId));
   const cited = payload.sourceIds ?? [];
   if (payload.category === "ANSWER") {
     if (cited.length === 0) {
@@ -44,7 +47,7 @@ export function validateModelPayload(
       }
     }
     const hasSubstantive = cited.some((id) => {
-      const ctx = contexts.find((c) => c.sourceId === id);
+      const ctx = grounding.find((c) => c.sourceId === id);
       return ctx?.suitableForFactualAnswer;
     });
     if (!hasSubstantive) {
