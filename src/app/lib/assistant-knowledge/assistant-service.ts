@@ -27,6 +27,10 @@ import {
 import { buildCoreKnowledgeBundle, coreKnowledgeToSourceContexts } from "./build-core-knowledge";
 import { anthropicSystemCharLength, type AnthropicSystemInput } from "./anthropic-caller";
 import { sanitizeConversationHistory, stripInternalMarkersFromAnswer } from "./conversation-history";
+import {
+  refineFocusAfterAnswer,
+  resolveConversationFocusWithHistory,
+} from "./conversation-reference";
 import type { AssistantHistoryMessage } from "./assistant-types";
 import { shouldAnswerConservatively } from "./factual-answer-policy";
 import {
@@ -161,7 +165,11 @@ function attachConversationFocus(
   clientCtx?: AssistantClientContext,
   explicitFocus?: ConversationFocus
 ): AssistantResponseBody {
-  let focus = explicitFocus ?? deriveFocusForResponse(question, clientCtx);
+  let focus = refineFocusAfterAnswer(
+    explicitFocus ?? deriveFocusForResponse(question, clientCtx),
+    body.answer,
+    body.category
+  );
   if (body.category === "ANSWER") {
     const inferred = inferTopicFocusFromQuestionAndSources(question, body.sourceIds);
     if (inferred) {
@@ -313,48 +321,48 @@ export async function runAssistantQuery(
   }
 
   const clientCtx = sanitizeClientContext(body.context);
-  const conversationFocus = resolveConversationFocus(question, clientCtx);
+  const conversationFocus = claudeFirst
+    ? resolveConversationFocusWithHistory(question, clientCtx, historyForModel)
+    : resolveConversationFocus(question, clientCtx);
+  const attach = (responseBody: AssistantResponseBody, q: string, focusOverride?: ConversationFocus) =>
+    attachConversationFocus(responseBody, q, clientCtx, focusOverride ?? conversationFocus);
 
   const pre = classifyQuestionPreModel(question);
   if (pre) {
-    return attachConversationFocus(buildResponse(pre.category, fixedReply(pre.category, lang), lang, []), question, clientCtx);
+    return attach(buildResponse(pre.category, fixedReply(pre.category, lang), lang, []), question);
   }
 
   if (!skipOrdinaryDeterministic) {
     const roleHistory = tryGroundedRoleHistoryAnswer(question, lang);
     if (roleHistory) {
-      return attachConversationFocus(
+      return attach(
         buildResponse("ANSWER", roleHistory.answer, lang, roleHistory.sourceIds.slice(0, 3)),
-        question,
-        clientCtx
+        question
       );
     }
 
     const roleFit = tryGroundedRoleFitAnswer(question, lang);
     if (roleFit) {
-      return attachConversationFocus(
+      return attach(
         buildResponse("ANSWER", roleFit.answer, lang, roleFit.sourceIds.slice(0, 3)),
-        question,
-        clientCtx
+        question
       );
     }
 
     const employerContext = tryGroundedEmployerContextAnswer(question, lang, clientCtx);
     if (employerContext) {
-      return attachConversationFocus(
+      return attach(
         buildResponse("ANSWER", employerContext.answer, lang, employerContext.sourceIds.slice(0, 3)),
         question,
-        clientCtx,
         employerContext.focus
       );
     }
 
     const authoritativeEarly = tryAuthoritativeGroundedAnswer(question, lang, conversationFocus);
     if (authoritativeEarly) {
-      return attachConversationFocus(
+      return attach(
         buildResponse("ANSWER", authoritativeEarly.answer, lang, authoritativeEarly.sourceIds.slice(0, 3)),
-        question,
-        clientCtx
+        question
       );
     }
   }
@@ -380,32 +388,31 @@ export async function runAssistantQuery(
     if (isSectionTabDiscoveryQuestion(question)) {
       const section = tryTabSectionOverviewAnswer(question, lang);
       if (section) {
-        return attachConversationFocus(buildResponse("ANSWER", section.answer, lang, [section.sourceId]), question, clientCtx);
+        return attach(buildResponse("ANSWER", section.answer, lang, [section.sourceId]), question);
       }
     }
 
     if (isReferencesPresenceQuestion(question)) {
       const refs = tryReferencesBriefAnswer(lang);
       if (refs) {
-        return attachConversationFocus(buildResponse("ANSWER", refs.answer, lang, [refs.sourceId]), question, clientCtx);
+        return attach(buildResponse("ANSWER", refs.answer, lang, [refs.sourceId]), question);
       }
     }
 
     if (isSimpleConsultingOfferingQuestion(question)) {
       const consulting = trySimpleConsultingOfferingAnswer(lang);
       if (consulting) {
-        return attachConversationFocus(buildResponse("ANSWER", consulting.answer, lang, [consulting.sourceId]), question, clientCtx);
+        return attach(buildResponse("ANSWER", consulting.answer, lang, [consulting.sourceId]), question);
       }
     }
 
     if (isContactGuidanceQuestion(question)) {
       const publicContact = tryGroundedPublicContactAnswer(question, lang);
       if (publicContact) {
-        return attachConversationFocus(
+        return attach(
           buildResponse("ANSWER", publicContact.answer, lang, publicContact.sourceIds.slice(0, 3)),
-          question,
-          clientCtx
-        );
+        question
+      );
       }
     }
 
@@ -417,104 +424,95 @@ export async function runAssistantQuery(
           ? (tryGroundedFactualAnswer(question, lang) ?? tryGroundedCareerAnswer(question, lang))
           : null;
       if (groundedNav) {
-        return attachConversationFocus(
+        return attach(
           buildResponse("ANSWER", groundedNav.answer, lang, groundedNav.sourceIds.slice(0, 3)),
-          question,
-          clientCtx
-        );
+        question
+      );
       }
       const nav = navigationAnswer(lang, contexts, question);
-      if (nav) return attachConversationFocus(nav, question, clientCtx);
+      if (nav) return attach(nav, question);
     }
     if (substantive.length === 0) {
       const authoritativeFallback = tryAuthoritativeGroundedAnswer(question, lang, conversationFocus);
       if (authoritativeFallback) {
-        return attachConversationFocus(
+        return attach(
           buildResponse("ANSWER", authoritativeFallback.answer, lang, authoritativeFallback.sourceIds.slice(0, 3)),
-          question,
-          clientCtx
-        );
+        question
+      );
       }
-      return attachConversationFocus(buildResponse("NOT_ON_SITE", fixedReply("NOT_ON_SITE", lang), lang, []), question, clientCtx);
+      return attach(buildResponse("NOT_ON_SITE", fixedReply("NOT_ON_SITE", lang), lang, []), question);
     }
 
     const groundedFactual = tryGroundedFactualAnswer(question, lang);
     if (groundedFactual) {
-      return attachConversationFocus(
+      return attach(
         buildResponse("ANSWER", groundedFactual.answer, lang, groundedFactual.sourceIds.slice(0, 3)),
-        question,
-        clientCtx
+        question
       );
     }
 
     const groundedCareer = tryGroundedCareerAnswer(question, lang);
     if (groundedCareer) {
-      return attachConversationFocus(
+      return attach(
         buildResponse("ANSWER", groundedCareer.answer, lang, groundedCareer.sourceIds.slice(0, 3)),
-        question,
-        clientCtx
+        question
       );
     }
 
     if (shouldAnswerConservatively(question)) {
       const authoritativeLate = tryAuthoritativeGroundedAnswer(question, lang, conversationFocus);
       if (authoritativeLate) {
-        return attachConversationFocus(
+        return attach(
           buildResponse("ANSWER", authoritativeLate.answer, lang, authoritativeLate.sourceIds.slice(0, 3)),
-          question,
-          clientCtx
-        );
+        question
+      );
       }
-      return attachConversationFocus(buildResponse("NOT_ON_SITE", fixedReply("NOT_ON_SITE", lang), lang, []), question, clientCtx);
+      return attach(buildResponse("NOT_ON_SITE", fixedReply("NOT_ON_SITE", lang), lang, []), question);
     }
 
     const bookTopicAnswer = tryBookTopicAnswer(question, contexts, lang);
     if (bookTopicAnswer) {
-      return attachConversationFocus(
+      return attach(
         buildResponse("ANSWER", bookTopicAnswer.answer, lang, bookTopicAnswer.sourceIds),
-        question,
-        clientCtx
+        question
       );
     }
 
     const authorshipAnswer = tryGroundedAuthorshipAnswer(question, contexts, lang);
     if (authorshipAnswer) {
-      return attachConversationFocus(
+      return attach(
         buildResponse(
           "ANSWER",
           authorshipAnswer.answer,
           lang,
           authorshipAnswer.sourceIds.slice(0, ASSISTANT_LIMITS.maxSources)
         ),
-        question,
-        clientCtx
+        question
       );
     }
 
     if (isConsultingEngagementQuestion(question) || isPortfolioOverviewQuestion(question)) {
       const excerptAnswer = tryGroundedOverviewAnswer(question, contexts, lang);
       if (excerptAnswer) {
-        return attachConversationFocus(
+        return attach(
           buildResponse("ANSWER", excerptAnswer.answer, lang, [excerptAnswer.sourceId]),
-          question,
-          clientCtx
-        );
+        question
+      );
       }
     }
   } else {
     if (isContactGuidanceQuestion(question)) {
       const publicContact = tryGroundedPublicContactAnswer(question, lang);
       if (publicContact) {
-        return attachConversationFocus(
+        return attach(
           buildResponse("ANSWER", publicContact.answer, lang, publicContact.sourceIds.slice(0, 3)),
-          question,
-          clientCtx
-        );
+        question
+      );
       }
     }
     if (isNavigationQuestion(question)) {
       const nav = navigationAnswer(lang, contexts, question);
-      if (nav) return attachConversationFocus(nav, question, clientCtx);
+      if (nav) return attach(nav, question);
     }
   }
 
@@ -632,7 +630,7 @@ export async function runAssistantQuery(
         retried: parseRetried,
         architecture: arch,
       });
-      return attachConversationFocus(buildGracefulAssistantFallback(lang), question, clientCtx);
+      return attach(buildGracefulAssistantFallback(lang), question);
     }
     const code: Extract<AssistantErrorCode, "model_error" | "timeout" | "validation_failed"> =
       modelResult.code === "timeout"
@@ -696,7 +694,7 @@ export async function runAssistantQuery(
     if (postModelFallbacks || validationRecovery) {
       const deterministic = tryDeterministicAnswer();
       if (deterministic) {
-        return attachConversationFocus(deterministic, question, clientCtx);
+        return attach(deterministic, question);
       }
     }
     if (validationRecovery) {
@@ -705,7 +703,7 @@ export async function runAssistantQuery(
         reason: validated.reason,
         architecture: arch,
       });
-      return attachConversationFocus(buildGracefulAssistantFallback(lang), question, clientCtx);
+      return attach(buildGracefulAssistantFallback(lang), question);
     }
     return buildTechnicalFailure(lang, "validation_failed");
   }
@@ -715,24 +713,22 @@ export async function runAssistantQuery(
     if (payload.category === "NOT_ON_SITE" && postModelFallbacks) {
       const authoritativeModelFallback = tryAuthoritativeGroundedAnswer(question, lang, conversationFocus);
       if (authoritativeModelFallback) {
-        return attachConversationFocus(
+        return attach(
           buildResponse(
             "ANSWER",
             authoritativeModelFallback.answer,
             lang,
             authoritativeModelFallback.sourceIds.slice(0, 3)
           ),
-          question,
-          clientCtx
-        );
+        question
+      );
       }
       const excerptFallback = tryGroundedOverviewAnswer(question, contexts, lang);
       if (excerptFallback) {
-        return attachConversationFocus(
+        return attach(
           buildResponse("ANSWER", excerptFallback.answer, lang, [excerptFallback.sourceId]),
-          question,
-          clientCtx
-        );
+        question
+      );
       }
     }
     let category = payload.category;
@@ -742,23 +738,21 @@ export async function runAssistantQuery(
     const safeAnswer = stripInternalMarkersFromAnswer(
       payload.answer.trim() || fixedReply(category, lang)
     );
-    return attachConversationFocus(
+    return attach(
       buildResponse(category, safeAnswer, lang, []),
-      question,
-      clientCtx
-    );
+        question
+      );
   }
 
-  return attachConversationFocus(
+  return attach(
     buildResponse(
       "ANSWER",
       stripInternalMarkersFromAnswer(payload.answer.trim()),
       lang,
       payload.sourceIds
     ),
-    question,
-    clientCtx
-  );
+        question
+      );
 }
 
 /** Exposed for tests — parse only. */

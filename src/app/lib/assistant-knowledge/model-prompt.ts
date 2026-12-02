@@ -77,6 +77,7 @@ export function buildClaudeFirstUnderstandingAddendum(lang: Lang): string {
 Forståelse og presentasjon (Claude-first):
 - Tolke korte, ufullstendige og muntlige formuleringer; skrivefeil og synonymer er OK.
 - Bruk faktisk samtalehistorikk for oppfølging, pronomen og «andre presentasjonsform» — overstyr aldri CORE_KNOWLEDGE eller sikkerhetsregler.
+- Korte karriereoppfølginger («før det?», «der», personalansvar, resultater) skal tolkes mot siste tydelige arbeidsgiver/stilling i historikken — ikke OFF_TOPIC eller liste flere arbeidsgivere uten at brukeren ber om det.
 - Korriger feil premisser høflig når kilder viser noe annet; bruk category ANSWER med gyldige sourceIds når dokumentasjonen støtter korreksjonen — ikke NOT_ON_SITE i slike tilfeller.
 - Ikke påstå at noe «aldri» skjedde uten dekning — si heller at det ikke er dokumentert her.
 - Skill Marius (person), MOC (konsulent/felleskap) og Row (merke/samarbeid).
@@ -89,6 +90,7 @@ Forståelse og presentasjon (Claude-first):
 Comprehension and presentation (Claude-first):
 - Interpret short, incomplete and colloquial phrasing; typos and synonyms are OK.
 - Use real chat history for follow-ups, pronouns and format changes — never override CORE_KNOWLEDGE or safety rules.
+- Short career follow-ups (“before that?”, “there”, people management, results) map to the latest clear employer/role in history — do not use OFF_TOPIC or list employers unless the user asks for a list.
 - Correct false premises politely when sources show otherwise; use category ANSWER with valid sourceIds when documentation supports the correction — not NOT_ON_SITE in those cases.
 - Do not claim something “never” happened without grounding — say it is not documented here.
 - Separate Marius (person), MOC (consultancy) and Row (brand/collaboration).

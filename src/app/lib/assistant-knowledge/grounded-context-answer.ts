@@ -102,7 +102,7 @@ export function tryGroundedEmployerContextAnswer(
   const employerName = entry.employer;
 
   if (
-    /\b(hvor\s+mange\s+ansatte|how\s+many\s+(people|employees)|team\s+size|personell|ansatte\s+ledet|ledet\s+.*\bansatte)\b/i.test(
+    /\b(hvor\s+mange(\s+ansatte|\s+hadde)?|how\s+many\s+(people|employees)|team\s+size|personell|ansatte\s+ledet|ledet\s+.*\bansatte|personalansvar)\b/i.test(
       q
     ) &&
     (isFollowUpRequiringEmployerContext(q) || detectEmployerKeyInText(q) || clientContext?.employerKey)

@@ -52,10 +52,14 @@ const EMPLOYER_PATTERNS: { key: EmployerFocusKey; pattern: RegExp }[] = [
 ];
 
 export function detectEmployerKeyInText(text: string): EmployerFocusKey | undefined {
+  let best: { key: EmployerFocusKey; index: number } | undefined;
   for (const { key, pattern } of EMPLOYER_PATTERNS) {
-    if (pattern.test(text)) return key;
+    const m = pattern.exec(text);
+    if (m && m.index >= 0 && (!best || m.index > best.index)) {
+      best = { key, index: m.index };
+    }
   }
-  return undefined;
+  return best?.key;
 }
 
 export function isEmployerSwitchPhrase(question: string): boolean {
@@ -66,10 +70,11 @@ export function isFollowUpRequiringEmployerContext(question: string): boolean {
   const q = question.trim();
   if (detectEmployerKeyInText(q)) return false;
   const pronoun =
-    /\b(han|der|det|there|his|den|dette)\b/i.test(q) ||
+    /\b(han|der|det|there|his|den|dette|denne\s+stillingen|that\s+role|that\s+job)\b/i.test(q) ||
     /^(hvor\s+mange|hva\s+oppnådde|hvilke\s+resultater|når\s+jobbet|hvilken\s+rolle|what\s+did\s+he|how\s+many)\b/i.test(
       q
-    );
+    ) ||
+    /\b(personalansvar|people\s+management|teamstørrelse|team\s+size|ansatte)\b/i.test(q);
   return pronoun && q.length < 220;
 }
 
@@ -121,7 +126,18 @@ export function resolveConversationFocus(
     return { employerKey: explicitEmployer, topicKey: explicitTopic };
   }
   if (explicitEmployer) return { employerKey: explicitEmployer };
-  if (explicitTopic) return { topicKey: explicitTopic };
+  if (explicitTopic) {
+    const clientEmployerKey = client?.employerKey as EmployerFocusKey | undefined;
+    if (
+      clientEmployerKey &&
+      EMPLOYER_FOCUS_KEYS.includes(clientEmployerKey) &&
+      !explicitEmployer &&
+      isFollowUpRequiringEmployerContext(question)
+    ) {
+      return { topicKey: explicitTopic, employerKey: clientEmployerKey };
+    }
+    return { topicKey: explicitTopic };
+  }
 
   if (isEmployerSwitchPhrase(question)) {
     const switched = detectEmployerKeyInText(question.replace(/\b(hva\s+med|what\s+about|og\s+i|og\s+hos)\b/gi, ""));

@@ -1,6 +1,20 @@
 # 09F.1 — Staging og handoff til uavhengig test (Sergiu)
 
-**Ingen push/deploy utført uten eksplisitt godkjenning.** Denne filen er operativ sjekkliste.
+**Oppdatert:** 3. desember 2026 (09F.3 samtalekontekst).
+
+## Aktiv preview (variant C)
+
+- **URL:** *(fylles inn etter `vercel deploy` under — se Vercel Dashboard for siste preview på `experiment/09-claude-first`)*
+- **Forrige preview (09F.2):** `https://mariusottesen-gpelsx8b9-marius-ottesens-projects.vercel.app`
+- **Beskyttelse:** Vercel Authentication (pålogging kreves i nettleser uten team-tilgang)
+- **Commit:** 09F.3 samtale-referanse på `experiment/09-claude-first`
+- **Rapporter:** `09F.3-ROOT-CAUSE.md`, `09F.3-SLUTTRAPPORT.md`
+
+### 09F.3 — påkrevd re-test i nettleser
+
+Gjenta flerstegs karriereflyt (MOC → før det → personalansvar «der» → og før det → resultater). Forvent **ingen** avklaring om Franzefoss når den allerede er etablert i tråden.
+
+Denne filen er operativ sjekkliste.
 
 ## Mål
 
