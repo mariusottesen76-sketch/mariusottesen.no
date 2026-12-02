@@ -4,7 +4,15 @@ import { ASSISTANT_LIMITS, getAssistantRuntimeConfig, type AssistantRuntimeConfi
 import { callAnthropicModel, type ModelCallResult, parseModelJson } from "./anthropic-caller";
 import { fixedReply } from "./fixed-replies";
 import { lookupKnowledgeSource } from "./lookup";
-import { buildSystemPrompt, buildUserPrompt } from "./model-prompt";
+import {
+  buildExperimentSystemHistoryPreamble,
+  buildExperimentTurnUserContent,
+  buildSystemPrompt,
+  buildSystemSessionFocusAppendix,
+  buildUserPrompt,
+} from "./model-prompt";
+import { sanitizeConversationHistory, stripInternalMarkersFromAnswer } from "./conversation-history";
+import type { AssistantHistoryMessage } from "./assistant-types";
 import { shouldAnswerConservatively } from "./factual-answer-policy";
 import {
   classifyQuestionPreModel,
@@ -74,7 +82,8 @@ export type AssistantServiceDeps = {
     apiKey: string;
     model: string;
     system: string;
-    userMessage: string;
+    userMessage?: string;
+    messages?: { role: "user" | "assistant"; content: string }[];
     signal?: AbortSignal;
   }) => Promise<ModelCallResult>;
 };
@@ -257,6 +266,24 @@ export async function runAssistantQuery(
   }
 
   const lang = detectQuestionLang(question, body.lang);
+  const runtimeConfig = deps?.config ?? getAssistantRuntimeConfig();
+  let historyForModel: AssistantHistoryMessage[] = [];
+  const experiment09b = runtimeConfig.experiment09b === true;
+  if (experiment09b && body.history !== undefined) {
+    const sanitized = sanitizeConversationHistory(body.history);
+    if (!sanitized.ok) {
+      return {
+        category: "NOT_ON_SITE",
+        answer: "",
+        lang,
+        sourceIds: [],
+        urls: [],
+        errorCode: "invalid_request",
+      };
+    }
+    historyForModel = sanitized.messages;
+  }
+
   const clientCtx = sanitizeClientContext(body.context);
   const conversationFocus = resolveConversationFocus(question, clientCtx);
 
@@ -441,12 +468,11 @@ export async function runAssistantQuery(
     }
   }
 
-  const config = deps?.config ?? getAssistantRuntimeConfig();
-  if (!config.chatEnabled) {
+  if (!runtimeConfig.chatEnabled) {
     return buildAiDisabledResponse(lang);
   }
   const usingMock = Boolean(deps?.callModel);
-  if (!config.apiKeyConfigured && !usingMock) {
+  if (!runtimeConfig.apiKeyConfigured && !usingMock) {
     return {
       category: "NOT_ON_SITE",
       answer: fixedReply("NOT_ON_SITE", lang),
@@ -457,13 +483,29 @@ export async function runAssistantQuery(
     };
   }
 
-  const system = buildSystemPrompt(lang);
-  const userMessage = buildUserPrompt(question, contexts, sessionHintForModel(conversationFocus, lang));
-  if (userMessage.length > ASSISTANT_LIMITS.maxModelInputChars) {
+  const sessionHint = sessionHintForModel(conversationFocus, lang);
+  const systemBase = buildSystemPrompt(lang);
+  const useHistoryPipeline = experiment09b;
+  const system = useHistoryPipeline
+    ? `${systemBase}${buildExperimentSystemHistoryPreamble(lang)}${buildSystemSessionFocusAppendix(sessionHint)}`
+    : systemBase;
+  const userMessage = useHistoryPipeline
+    ? undefined
+    : buildUserPrompt(question, contexts, sessionHint);
+  const experimentTurn = useHistoryPipeline
+    ? buildExperimentTurnUserContent(question, contexts)
+    : undefined;
+  const modelMessages = useHistoryPipeline
+    ? [...historyForModel, { role: "user" as const, content: experimentTurn! }]
+    : undefined;
+  const inputLength = useHistoryPipeline
+    ? system.length + (modelMessages?.reduce((n, m) => n + m.content.length, 0) ?? 0)
+    : (userMessage?.length ?? 0);
+  if (inputLength > ASSISTANT_LIMITS.maxModelInputChars) {
     return buildTechnicalFailure(lang, "validation_failed");
   }
 
-  if (!isPlausibleAnthropicModelId(config.model)) {
+  if (!isPlausibleAnthropicModelId(runtimeConfig.model)) {
     return buildTechnicalFailure(lang, "model_error");
   }
 
@@ -486,9 +528,9 @@ export async function runAssistantQuery(
   try {
     modelResult = await callModel({
       apiKey,
-      model: config.model,
+      model: runtimeConfig.model,
       system,
-      userMessage,
+      ...(useHistoryPipeline ? { messages: modelMessages } : { userMessage }),
       signal: controller.signal,
     });
   } finally {
@@ -547,15 +589,23 @@ export async function runAssistantQuery(
     if (category === "RESTRICTED" && isUndocumentedAvailabilityQuestion(question)) {
       category = "NOT_ON_SITE";
     }
+    const safeAnswer = stripInternalMarkersFromAnswer(
+      payload.answer.trim() || fixedReply(category, lang)
+    );
     return attachConversationFocus(
-      buildResponse(category, payload.answer.trim() || fixedReply(category, lang), lang, []),
+      buildResponse(category, safeAnswer, lang, []),
       question,
       clientCtx
     );
   }
 
   return attachConversationFocus(
-    buildResponse("ANSWER", payload.answer.trim(), lang, payload.sourceIds),
+    buildResponse(
+      "ANSWER",
+      stripInternalMarkersFromAnswer(payload.answer.trim()),
+      lang,
+      payload.sourceIds
+    ),
     question,
     clientCtx
   );

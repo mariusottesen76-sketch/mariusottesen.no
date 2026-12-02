@@ -14,6 +14,7 @@ import {
   chatOutcomeFromResponse,
   formatSourceLinkLabel,
   resolveSiteLang,
+  buildClientHistoryForApi,
   shouldAcceptChatSubmit,
   isSafeSourceUrl,
 } from "./assistant-chat-logic";
@@ -74,6 +75,22 @@ export default function AssistantChatWidget({ maxQuestionChars }: { maxQuestionC
     setOpen(true);
   }, [dismissWelcome]);
 
+  const endChatSession = useCallback(() => {
+    conversationFocusRef.current = undefined;
+    setMessages([{ id: "intro", role: "assistant", text: copy.intro }]);
+    setIntroShown(true);
+    setDraft("");
+    setErrorBanner(null);
+    setSuggestionsReopened(false);
+    setExtraSuggestionsOpen(false);
+  }, [copy.intro]);
+
+  const closePanel = useCallback(() => {
+    setOpen(false);
+    endChatSession();
+    launcherRef.current?.focus();
+  }, [endChatSession]);
+
   useEffect(() => {
     setAssistantChatWidgetMounted(true);
     return () => setAssistantChatWidgetMounted(false);
@@ -107,13 +124,12 @@ export default function AssistantChatWidget({ maxQuestionChars }: { maxQuestionC
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
-        setOpen(false);
-        launcherRef.current?.focus();
+        closePanel();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
+  }, [open, closePanel]);
 
   useEffect(() => {
     if (open) {
@@ -177,6 +193,7 @@ export default function AssistantChatWidget({ maxQuestionChars }: { maxQuestionC
         return;
       }
       setErrorBanner(null);
+      const history = buildClientHistoryForApi(messages);
       const turnId = `turn-${Date.now()}`;
       const userMsg: ChatMessage = {
         id: `${turnId}-user`,
@@ -201,6 +218,7 @@ export default function AssistantChatWidget({ maxQuestionChars }: { maxQuestionC
           body: JSON.stringify({
             question: trimmed,
             lang,
+            history,
             ...(conversationFocusRef.current?.employerKey || conversationFocusRef.current?.topicKey
               ? { context: conversationFocusRef.current }
               : {}),
@@ -329,10 +347,7 @@ export default function AssistantChatWidget({ maxQuestionChars }: { maxQuestionC
             </div>
             <button
               type="button"
-              onClick={() => {
-                setOpen(false);
-                launcherRef.current?.focus();
-              }}
+              onClick={() => closePanel()}
               className="shrink-0 rounded-lg p-2 text-slate-400 hover:text-white hover:bg-slate-800/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
               aria-label={copy.close}
             >

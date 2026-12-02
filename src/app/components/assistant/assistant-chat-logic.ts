@@ -1,4 +1,9 @@
-import type { AssistantErrorCode, AssistantResponseBody } from "../../lib/assistant-knowledge/assistant-types";
+import type {
+  AssistantErrorCode,
+  AssistantHistoryMessage,
+  AssistantResponseBody,
+} from "../../lib/assistant-knowledge/assistant-types";
+import { ASSISTANT_HISTORY_LIMITS } from "../../lib/assistant-knowledge/assistant-config";
 import { isTechnicalFailureCode } from "../../lib/assistant-knowledge/technical-failure";
 import type { Lang } from "../../LanguageContext";
 import { getAssistantUiCopy } from "./assistant-copy";
@@ -91,6 +96,30 @@ export function responseToAssistantMessage(res: AssistantResponseBody): ChatMess
 
 export function shouldAcceptChatSubmit(question: string, inFlight: boolean): boolean {
   return question.trim().length > 0 && !inFlight;
+}
+
+/** Klienthistorikk for 09B — ekskluderer intro, feilbobler og ufullstendige par. */
+export function buildClientHistoryForApi(
+  messages: ChatMessage[],
+  maxPairs = ASSISTANT_HISTORY_LIMITS.maxTurnPairs
+): AssistantHistoryMessage[] {
+  const filtered = messages.filter(
+    (m) => m.id !== "intro" && !m.id.endsWith("-err") && m.text.trim().length > 0
+  );
+  const pairs: AssistantHistoryMessage[] = [];
+  for (let i = 0; i < filtered.length; i++) {
+    const m = filtered[i];
+    if (m.role !== "user") continue;
+    const next = filtered[i + 1];
+    if (!next || next.role !== "assistant") continue;
+    pairs.push(
+      { role: "user", content: m.text.trim() },
+      { role: "assistant", content: next.text.trim() }
+    );
+    i += 1;
+  }
+  const maxMessages = maxPairs * 2;
+  return pairs.length > maxMessages ? pairs.slice(-maxMessages) : pairs;
 }
 
 export type ChatSubmitOutcome =

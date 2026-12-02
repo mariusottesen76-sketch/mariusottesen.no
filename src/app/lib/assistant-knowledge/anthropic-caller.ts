@@ -2,11 +2,19 @@ import Anthropic from "@anthropic-ai/sdk";
 import { ASSISTANT_LIMITS } from "./assistant-config";
 import type { ModelReplyPayload } from "./assistant-types";
 
+export type AnthropicTurnMessage = {
+  role: "user" | "assistant";
+  content: string;
+};
+
 export type ModelCallParams = {
   apiKey: string;
   model: string;
   system: string;
-  userMessage: string;
+  /** Variant A: enkelt user-innhold. */
+  userMessage?: string;
+  /** 09B: kronologisk Messages API-historikk inkl. siste user-turn. */
+  messages?: AnthropicTurnMessage[];
   signal?: AbortSignal;
 };
 
@@ -45,13 +53,22 @@ export function parseModelJson(text: string): ModelReplyPayload | null {
 
 export async function callAnthropicModel(params: ModelCallParams): Promise<ModelCallResult> {
   const client = new Anthropic({ apiKey: params.apiKey });
+  const messages =
+    params.messages && params.messages.length > 0
+      ? params.messages
+      : params.userMessage
+        ? [{ role: "user" as const, content: params.userMessage }]
+        : null;
+  if (!messages) {
+    return { ok: false, code: "model_error", message: "Missing messages or userMessage." };
+  }
   try {
     const response = await client.messages.create(
       {
         model: params.model,
         max_tokens: ASSISTANT_LIMITS.maxOutputTokens,
         system: params.system,
-        messages: [{ role: "user", content: params.userMessage }],
+        messages,
       },
       { signal: params.signal, timeout: ASSISTANT_LIMITS.requestTimeoutMs }
     );

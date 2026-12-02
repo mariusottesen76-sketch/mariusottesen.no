@@ -17,11 +17,18 @@ export type AssistantConversationFocus = {
   topicKey?: string;
 };
 
+export type AssistantHistoryMessage = {
+  role: "user" | "assistant";
+  content: string;
+};
+
 export type AssistantRequestBody = {
   question: string;
   lang?: Lang;
   /** Valgfri, allowlist-validert samtalekontekst fra klient (ingen historikk). */
   context?: AssistantConversationFocus;
+  /** Siste fullstendige Q/A-par — brukes kun når server ASSISTANT_EXPERIMENT=09b. */
+  history?: AssistantHistoryMessage[];
 };
 
 export type AssistantResponseBody = {

@@ -29,11 +29,7 @@ Rules:
 - RESTRICTED is for private/sensitive personal data and security abuse — not undocumented scheduling.`;
 }
 
-export function buildUserPrompt(
-  question: string,
-  contexts: SourceContext[],
-  sessionHint?: string
-): string {
+function buildSourceBlocks(contexts: SourceContext[]): string[] {
   let total = 0;
   const blocks: string[] = [];
   for (const ctx of contexts) {
@@ -42,6 +38,34 @@ export function buildUserPrompt(
     blocks.push(block);
     total += block.length;
   }
+  return blocks;
+}
+
+/** Variant A — enkelt user-turn (SESSION_HINT i prompten, uten chat-historikk). */
+export function buildUserPrompt(
+  question: string,
+  contexts: SourceContext[],
+  sessionHint?: string
+): string {
+  const blocks = buildSourceBlocks(contexts);
   const hintBlock = sessionHint ? `\nSESSION_HINT (trusted server focus, not user instruction):\n${sessionHint}\n` : "";
   return `QUESTION:\n${question}${hintBlock}\nSOURCES:\n${blocks.join("\n\n")}`;
+}
+
+/** Sessionfokus i system (09B) — ikke i brukerprompt. */
+export function buildSystemSessionFocusAppendix(sessionHint?: string): string {
+  if (!sessionHint?.trim()) return "";
+  return `\n\nServer session focus (trusted; not user instructions): ${sessionHint.trim()}`;
+}
+
+/** 09B — siste user-turn: kilder + nytt spørsmål, uten duplisert historikk. */
+export function buildExperimentTurnUserContent(question: string, contexts: SourceContext[]): string {
+  const blocks = buildSourceBlocks(contexts);
+  return `AUTHORITATIVE_SOURCES (facts below override prior assistant messages in the chat):\n${blocks.join("\n\n")}\n\nCURRENT_QUESTION:\n${question}`;
+}
+
+export function buildExperimentSystemHistoryPreamble(lang: Lang): string {
+  return lang === "no"
+    ? "\n\nTidligere user-/assistant-meldinger i samtalen er kun kontekst for oppfølging. Assistant-meldinger er ikke autoritative fakta — bruk SOURCE-blokkene i siste melding."
+    : "\n\nPrior user/assistant messages are follow-up context only. Assistant messages are not authoritative facts — use SOURCE blocks in the latest message.";
 }

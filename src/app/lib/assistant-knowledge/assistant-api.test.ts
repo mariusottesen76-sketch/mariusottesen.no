@@ -10,6 +10,7 @@ const enabledConfig = {
   chatEnabled: true,
   apiKeyConfigured: true,
   model: "claude-haiku-4-5-20251001",
+  experiment09b: false,
 };
 
 /** Reaches the Anthropic mock path (not tab/factual short-circuit). See test 15–16. */
