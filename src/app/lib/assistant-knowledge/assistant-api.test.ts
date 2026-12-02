@@ -10,6 +10,7 @@ const enabledConfig = {
   chatEnabled: true,
   apiKeyConfigured: true,
   model: "claude-haiku-4-5-20251001",
+  architecture: "a" as const,
   experiment09b: false,
 };
 
