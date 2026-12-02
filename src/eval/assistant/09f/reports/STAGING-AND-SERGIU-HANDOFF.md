@@ -4,10 +4,11 @@
 
 ## Aktiv preview (variant C)
 
-- **URL:** *(fylles inn etter `vercel deploy` under — se Vercel Dashboard for siste preview på `experiment/09-claude-first`)*
+- **URL:** `https://mariusottesen-3ltvgmp15-marius-ottesens-projects.vercel.app`
+- **Inspector:** `https://vercel.com/marius-ottesens-projects/mariusottesen-no/96en8oGShfVTPoQqCa6QwPivsgJD`
 - **Forrige preview (09F.2):** `https://mariusottesen-gpelsx8b9-marius-ottesens-projects.vercel.app`
 - **Beskyttelse:** Vercel Authentication (pålogging kreves i nettleser uten team-tilgang)
-- **Commit:** 09F.3 samtale-referanse på `experiment/09-claude-first`
+- **Commit:** `14f474d` på `experiment/09-claude-first`
 - **Rapporter:** `09F.3-ROOT-CAUSE.md`, `09F.3-SLUTTRAPPORT.md`
 
 ### 09F.3 — påkrevd re-test i nettleser
